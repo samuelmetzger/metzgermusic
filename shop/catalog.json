@@ -1,0 +1,334 @@
+{
+  "currency": "USD",
+  "items": [
+    {
+      "id": "guide-me-o-thou-great-jehovah-2022",
+      "title": "Guide Me, O Thou Great Jehovah (2022)",
+      "credits": "Tune: CWM RHONDDA. John Hughes (1907); text: William Williams (Welsh, 1745); English tr. Peter Williams (1771)",
+      "description": "A 2022 festival setting of CWM RHONDDA for organ and choir, from the unpublished Volume 4.",
+      "group": "Hymns",
+      "versions": [
+        {
+          "id": "organ-organ-choir-part",
+          "label": "Organ (organ/choir part)",
+          "price": 10
+        }
+      ]
+    },
+    {
+      "id": "when-i-survey-the-wondrous-cross-hamburg",
+      "title": "When I Survey the Wondrous Cross (Hamburg)",
+      "credits": "Tune: HAMBURG. Lowell Mason (1824), arranged from a Gregorian chant; text: Isaac Watts (1707)",
+      "description": "A reflective setting of When I Survey, for organ alone or with string orchestra.",
+      "group": "Hymns",
+      "versions": [
+        {
+          "id": "organ-organ-score",
+          "label": "Organ (organ score)",
+          "price": 10
+        },
+        {
+          "id": "strings-and-organ-full-score",
+          "label": "Strings and organ (full score)",
+          "price": 30
+        }
+      ]
+    },
+    {
+      "id": "a-mighty-fortress-is-our-god",
+      "title": "A Mighty Fortress Is Our God",
+      "credits": "Tune: EIN FESTE BURG. Martin Luther (1529); text: Martin Luther",
+      "description": "A festive setting of Luther's hymn, for organ and choir or with brass and percussion.",
+      "group": "Hymns",
+      "versions": [
+        {
+          "id": "organ-choir-organ-pedals",
+          "label": "Organ (choir, organ, pedals)",
+          "price": 10
+        },
+        {
+          "id": "organ-and-brass-full-score",
+          "label": "Organ and brass (full score)",
+          "price": 30
+        }
+      ]
+    },
+    {
+      "id": "for-all-the-saints",
+      "title": "For All the Saints",
+      "credits": "Tune: SINE NOMINE. Ralph Vaughan Williams (1906); text: William Walsham How (1864)",
+      "description": "A stirring organ and choir setting of Vaughan Williams's tune, with a soprano descant on the final stanza.",
+      "group": "Hymns",
+      "versions": [
+        {
+          "id": "organ-and-choir",
+          "label": "Organ and choir",
+          "price": 10
+        }
+      ]
+    },
+    {
+      "id": "glorious-things-of-thee-are-spoken",
+      "title": "Glorious Things of Thee Are Spoken",
+      "credits": "Tune: AUSTRIAN HYMN. Franz Joseph Haydn (1797); text: John Newton (1779)",
+      "description": "A bright organ setting of Haydn's AUSTRIAN HYMN with a descant.",
+      "group": "Hymns",
+      "versions": [
+        {
+          "id": "organ-organ-score",
+          "label": "Organ (organ score)",
+          "price": 10
+        }
+      ]
+    },
+    {
+      "id": "great-is-thy-faithfulness",
+      "title": "Great Is Thy Faithfulness",
+      "credits": "Tune: FAITHFULNESS. William M. Runyan (1923); text: Thomas O. Chisholm (1923)",
+      "description": "An organ setting of Runyan's well-loved hymn.",
+      "group": "Hymns",
+      "versions": [
+        {
+          "id": "organ-2-page-per-sheet-organ-score",
+          "label": "Organ (2-page-per-sheet organ score)",
+          "price": 10
+        }
+      ]
+    },
+    {
+      "id": "it-is-well-with-my-soul",
+      "title": "It Is Well with My Soul",
+      "credits": "Tune: VILLE DU HAVRE. Philip P. Bliss (1876); text: Horatio G. Spafford (1873)",
+      "description": "An organ setting of Bliss's hymn, opening with an introduction by Samuel Metzger.",
+      "group": "Hymns",
+      "versions": [
+        {
+          "id": "organ",
+          "label": "Organ",
+          "price": 10
+        }
+      ]
+    },
+    {
+      "id": "now-thank-we-all-our-god",
+      "title": "Now Thank We All Our God",
+      "credits": "Tune: NUN DANKET ALLE GOTT. Johann Crüger (1647); text: Martin Rinkart (c. 1636); English tr. Catherine Winkworth (1858)",
+      "description": "A festive setting of the German thanksgiving hymn, for organ or with brass quintet and percussion.",
+      "group": "Hymns",
+      "versions": [
+        {
+          "id": "organ-organ-choir",
+          "label": "Organ (organ/choir)",
+          "price": 10
+        },
+        {
+          "id": "brass-quintet-timpani-percussion-and-organ-full-score",
+          "label": "Brass quintet, timpani, percussion and organ (full score)",
+          "price": 30
+        }
+      ]
+    },
+    {
+      "id": "praise-to-the-lord-the-almighty",
+      "title": "Praise to the Lord, the Almighty",
+      "credits": "Tune: LOBE DEN HERREN. Stralsund Gesangbuch (1665); text: Joachim Neander (1680); English tr. Catherine Winkworth (1863)",
+      "description": "A joyful 2024 setting of Praise to the Lord, for organ or with strings.",
+      "group": "Hymns",
+      "versions": [
+        {
+          "id": "organ-2024",
+          "label": "Organ (2024)",
+          "price": 10
+        },
+        {
+          "id": "strings-organ-and-choir-2024",
+          "label": "Strings, organ and choir (2024)",
+          "price": 30
+        }
+      ]
+    },
+    {
+      "id": "silent-night",
+      "title": "Silent Night (2026)",
+      "credits": "Tune: STILLE NACHT. Franz Xaver Gruber (1818); text: Joseph Mohr (1816)",
+      "description": "The 2026 setting of Silent Night, for organ alone or with choir, strings, brass and percussion.",
+      "group": "Hymns",
+      "versions": [
+        {
+          "id": "organ-organ-part",
+          "label": "Organ (organ part)",
+          "price": 10
+        },
+        {
+          "id": "choir-strings-brass-organ-and-percussion-full-score",
+          "label": "Choir, strings, brass, organ and percussion (full score)",
+          "price": 30
+        }
+      ]
+    },
+    {
+      "id": "lift-high-the-cross",
+      "title": "Lift High the Cross",
+      "credits": "Tune: CRUCIFER. Sydney H. Nicholson (1916); text: George W. Kitchin (1887), rev. Michael R. Newbolt (1916)",
+      "description": "An organ setting of Nicholson's CRUCIFER with trumpet fanfare figures.",
+      "group": "Hymns",
+      "versions": [
+        {
+          "id": "organ",
+          "label": "Organ",
+          "price": 10
+        }
+      ]
+    },
+    {
+      "id": "gloria-patri",
+      "title": "Gloria Patri",
+      "credits": "Tune: GREATOREX. Henry W. Greatorex (1851); the tune index also lists Charles Meineke; text: Traditional doxology text",
+      "description": "A short festal setting of the Gloria Patri for organ and choir.",
+      "group": "Hymns",
+      "versions": [
+        {
+          "id": "organ",
+          "label": "Organ",
+          "price": 10
+        }
+      ]
+    },
+    {
+      "id": "doxology",
+      "title": "Doxology (Praise God from Whom All Blessings Flow)",
+      "credits": "Tune: OLD HUNDREDTH. Genevan Psalter (1551); text: Thomas Ken (1674)",
+      "description": "A festive one-page doxology for organ and choir.",
+      "group": "Hymns",
+      "versions": [
+        {
+          "id": "organ",
+          "label": "Organ",
+          "price": 10
+        }
+      ]
+    },
+    {
+      "id": "the-liberty-bell",
+      "title": "The Liberty Bell",
+      "credits": "John Philip Sousa (1893)",
+      "description": "Sousa's march transcribed for organ.",
+      "group": "Transcriptions",
+      "versions": [
+        {
+          "id": "organ-solo",
+          "label": "Organ solo",
+          "price": 10
+        }
+      ]
+    },
+    {
+      "id": "the-thunderer",
+      "title": "The Thunderer",
+      "credits": "John Philip Sousa (1889)",
+      "description": "Sousa's march transcribed for organ.",
+      "group": "Transcriptions",
+      "versions": [
+        {
+          "id": "organ-solo",
+          "label": "Organ solo",
+          "price": 10
+        }
+      ]
+    },
+    {
+      "id": "o-holy-night",
+      "title": "O Holy Night",
+      "credits": "Adolphe Adam (1847)",
+      "description": "Adam's Christmas song transcribed for organ.",
+      "group": "Transcriptions",
+      "versions": [
+        {
+          "id": "organ-solo",
+          "label": "Organ solo",
+          "price": 10
+        }
+      ]
+    },
+    {
+      "id": "jesu-joy-of-mans-desiring",
+      "title": "Jesu, Joy of Man's Desiring",
+      "credits": "Johann Sebastian Bach (BWV 147)",
+      "description": "Bach's chorale movement transcribed for organ.",
+      "group": "Transcriptions",
+      "versions": [
+        {
+          "id": "organ-solo",
+          "label": "Organ solo",
+          "price": 10
+        }
+      ]
+    },
+    {
+      "id": "hallelujah-chorus",
+      "title": "Hallelujah Chorus (from Messiah)",
+      "credits": "George Frideric Handel (1741)",
+      "description": "Handel's Hallelujah Chorus transcribed for organ.",
+      "group": "Transcriptions",
+      "versions": [
+        {
+          "id": "organ-solo",
+          "label": "Organ solo",
+          "price": 10
+        }
+      ]
+    },
+    {
+      "id": "carnival-of-the-animals",
+      "title": "Carnival of the Animals (complete, 14 movements)",
+      "credits": "Camille Saint-Saens (1886; published 1922)",
+      "description": "Samuel Metzger's organ transcription of all 14 movements of Saint-Saëns's Carnival of the Animals, sold as a complete set.",
+      "group": "Transcriptions",
+      "versions": [
+        {
+          "id": "organ-complete-set-14-movements",
+          "label": "Organ (complete set, 14 movements)",
+          "price": 25
+        }
+      ]
+    },
+    {
+      "id": "jauchzet-frohlocket",
+      "title": "Jauchzet, frohlocket! (Christmas Oratorio)",
+      "credits": "Johann Sebastian Bach (BWV 248, 1734)",
+      "description": "The opening chorus of Bach's Christmas Oratorio for organ, or for organ with three trumpets and timpani.",
+      "group": "Transcriptions",
+      "versions": [
+        {
+          "id": "organ",
+          "label": "Organ",
+          "price": 10
+        },
+        {
+          "id": "organ-and-brass-full-score",
+          "label": "Organ and brass (full score)",
+          "price": 30
+        }
+      ]
+    },
+    {
+      "id": "feierlicher-einzug-strauss",
+      "title": "Feierlicher Einzug der Ritter des Johanniter-Ordens (Festival Procession)",
+      "credits": "Richard Strauss (TrV 224, 1909)",
+      "description": "Strauss's ceremonial march for organ, or for brass, percussion and organ.",
+      "group": "Transcriptions",
+      "versions": [
+        {
+          "id": "organ-organ-score",
+          "label": "Organ (organ score)",
+          "price": 10
+        },
+        {
+          "id": "brass-percussion-and-organ-full-score",
+          "label": "Brass, percussion and organ (full score)",
+          "price": 30
+        }
+      ]
+    }
+  ]
+}

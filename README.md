@@ -8,6 +8,12 @@ Static site for Samuel Metzger, concert organist. Plain HTML/CSS/JS — no build
 - biography.html — Biography
 - recordings.html — Recordings
 - sheet-music.html — Sheet Music
+- shop.html — Sheet music shop (catalog in shop/catalog.json)
+- cart.html — Cart and PayPal checkout
+- shop-thanks.html — Thank-you page after payment
+- shop/config.js — PayPal client ID and currency (public client ID only)
+- shop.js — Shop, cart, and PayPal order builder
+- SHOP-README.md — PayPal setup, catalog notes, and pricing limits
 - organ-concerts.html — Organ Concerts
 - contact.html — Contact form (Formspree) and price lists
 - 404.html — Not-found page
@@ -31,3 +37,7 @@ Then add a matching line to the price list on contact.html.
 ## Contact form
 
 The form posts to Formspree (form ID in contact.html). Messages go to the address registered with that form.
+
+## Shop
+
+PDF sales go through shop.html and cart.html. PayPal setup is in SHOP-README.md. Do not add PDF files or download links to the repository.

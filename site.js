@@ -41,6 +41,31 @@
     if (img.complete && img.naturalWidth === 0) live();
   });
 
+  // Cart count in the nav; the cart itself lives in localStorage
+  (function () {
+    var KEY = 'metzgermusic-shop-cart';
+    function count() {
+      try {
+        var cart = JSON.parse(localStorage.getItem(KEY) || '[]');
+        if (!Array.isArray(cart)) return 0;
+        return cart.reduce(function (n, line) {
+          var qty = parseInt(line && line.qty, 10);
+          return n + (qty > 0 ? qty : 1);
+        }, 0);
+      } catch (e) { return 0; }
+    }
+    function refresh() {
+      var n = count();
+      document.querySelectorAll('[data-cart-count]').forEach(function (el) {
+        el.textContent = n ? '(' + n + ')' : '';
+        el.hidden = !n;
+      });
+    }
+    window.MetzgerCartBadge = { refresh: refresh };
+    refresh();
+    window.addEventListener('storage', refresh);
+  })();
+
   // Contact form (Formspree) — sends without leaving the page
   var form = document.getElementById('contact-form');
   var status = document.getElementById('cf-status');
