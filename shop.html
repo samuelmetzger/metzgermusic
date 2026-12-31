@@ -18,8 +18,9 @@
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="styles.css?v=20261231a">
+<link rel="stylesheet" href="styles.css?v=20261231b">
 <script>document.documentElement.classList.add('js');</script>
+<script src="shop/config.js?v=20261231b"></script>
 </head>
 <body data-shop-page="shop">
 <header>
@@ -28,24 +29,28 @@
 <a href="biography.html">Biography</a>
 <a href="recordings.html">Recordings</a>
 <a href="sheet-music.html">Sheet Music</a>
-<a href="shop.html" aria-current="page">Shop</a>
+<a href="shop.html" data-shop-nav aria-current="page">Shop</a>
 <a href="organ-concerts.html">Concerts</a>
 <a href="contact.html">Contact</a>
 <a href="https://www.youtube.com/user/MetzgerMusic" target="_blank" rel="noopener">YouTube</a>
-<a href="cart.html" class="nav-cart">Cart<span class="nav-cart-count" data-cart-count hidden></span></a>
+<a href="cart.html" class="nav-cart" data-shop-nav>Cart<span class="nav-cart-count" data-cart-count hidden></span></a>
 </nav>
 </header>
 <main>
 <section class="wrap page-head">
 <h1>Shop</h1>
-<p class="lede">PDF downloads of Samuel’s hymn arrangements and transcriptions. Add the versions you need, then pay once with PayPal. Files are not downloaded from this site; Samuel emails them to your PayPal address, usually within a day.</p>
+<p class="lede" id="shop-lede">PDF downloads of Samuel’s hymn arrangements and transcriptions. Add the versions you need, then pay once with PayPal. Files are not downloaded from this site; Samuel emails them to the email address entered at checkout, usually within a day.</p>
 </section>
-<div id="shop-catalog">
-<noscript><section class="wrap"><p class="lede">Please enable JavaScript to browse the shop and use the cart.</p></section></noscript>
+<section class="wrap shop-coming-soon" id="shop-coming-soon">
+<p class="lede">The shop is coming soon. Please use the <a href="contact.html">contact page</a> to order.</p>
+</section>
+<p id="shop-live" class="shop-status" role="status" aria-live="polite"></p>
+<div id="shop-catalog" hidden>
+<noscript><section class="wrap"><p class="lede">Please enable JavaScript to browse the shop and use the cart. You can also order through the <a href="contact.html">contact page</a>.</p></section></noscript>
 </div>
 </main>
-<script src="shop/config.js?v=20261231a"></script>
-<script src="shop.js?v=20261231a"></script>
-<script src="site.js?v=20261231a"></script>
+<script src="shop/cart.js?v=20261231b"></script>
+<script src="shop.js?v=20261231b"></script>
+<script src="site.js?v=20261231b"></script>
 </body>
 </html>

@@ -1,0 +1,5 @@
+# GitHub Pages publishes this static site. Keep setup notes and tests off the live site.
+exclude:
+  - SHOP-README.md
+  - tests
+  - _config.yml

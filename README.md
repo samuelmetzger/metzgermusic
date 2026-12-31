@@ -11,9 +11,10 @@ Static site for Samuel Metzger, concert organist. Plain HTML/CSS/JS — no build
 - shop.html — Sheet music shop (catalog in shop/catalog.json)
 - cart.html — Cart and PayPal checkout
 - shop-thanks.html — Thank-you page after payment
-- shop/config.js — PayPal client ID and currency (public client ID only)
+- shop/config.js — PayPal client ID, currency, and environment (public client ID only)
+- shop/cart.js — Shared cart storage, badge count, and shop-link visibility
 - shop.js — Shop, cart, and PayPal order builder
-- SHOP-README.md — PayPal setup, catalog notes, and pricing limits
+- SHOP-README.md — PayPal setup, catalog notes, and pricing limits (not published on the live site)
 - organ-concerts.html — Organ Concerts
 - contact.html — Contact form (Formspree) and price lists
 - 404.html — Not-found page

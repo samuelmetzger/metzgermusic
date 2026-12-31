@@ -2,20 +2,6 @@
   "currency": "USD",
   "items": [
     {
-      "id": "guide-me-o-thou-great-jehovah-2022",
-      "title": "Guide Me, O Thou Great Jehovah (2022)",
-      "credits": "Tune: CWM RHONDDA. John Hughes (1907); text: William Williams (Welsh, 1745); English tr. Peter Williams (1771)",
-      "description": "A 2022 festival setting of CWM RHONDDA for organ and choir, from the unpublished Volume 4.",
-      "group": "Hymns",
-      "versions": [
-        {
-          "id": "organ-organ-choir-part",
-          "label": "Organ (organ/choir part)",
-          "price": 10
-        }
-      ]
-    },
-    {
       "id": "when-i-survey-the-wondrous-cross-hamburg",
       "title": "When I Survey the Wondrous Cross (Hamburg)",
       "credits": "Tune: HAMBURG. Lowell Mason (1824), arranged from a Gregorian chant; text: Isaac Watts (1707)",
@@ -54,20 +40,6 @@
       ]
     },
     {
-      "id": "for-all-the-saints",
-      "title": "For All the Saints",
-      "credits": "Tune: SINE NOMINE. Ralph Vaughan Williams (1906); text: William Walsham How (1864)",
-      "description": "A stirring organ and choir setting of Vaughan Williams's tune, with a soprano descant on the final stanza.",
-      "group": "Hymns",
-      "versions": [
-        {
-          "id": "organ-and-choir",
-          "label": "Organ and choir",
-          "price": 10
-        }
-      ]
-    },
-    {
       "id": "glorious-things-of-thee-are-spoken",
       "title": "Glorious Things of Thee Are Spoken",
       "credits": "Tune: AUSTRIAN HYMN. Franz Joseph Haydn (1797); text: John Newton (1779)",
@@ -77,20 +49,6 @@
         {
           "id": "organ-organ-score",
           "label": "Organ (organ score)",
-          "price": 10
-        }
-      ]
-    },
-    {
-      "id": "great-is-thy-faithfulness",
-      "title": "Great Is Thy Faithfulness",
-      "credits": "Tune: FAITHFULNESS. William M. Runyan (1923); text: Thomas O. Chisholm (1923)",
-      "description": "An organ setting of Runyan's well-loved hymn.",
-      "group": "Hymns",
-      "versions": [
-        {
-          "id": "organ-2-page-per-sheet-organ-score",
-          "label": "Organ (2-page-per-sheet organ score)",
           "price": 10
         }
       ]
@@ -167,23 +125,9 @@
       ]
     },
     {
-      "id": "lift-high-the-cross",
-      "title": "Lift High the Cross",
-      "credits": "Tune: CRUCIFER. Sydney H. Nicholson (1916); text: George W. Kitchin (1887), rev. Michael R. Newbolt (1916)",
-      "description": "An organ setting of Nicholson's CRUCIFER with trumpet fanfare figures.",
-      "group": "Hymns",
-      "versions": [
-        {
-          "id": "organ",
-          "label": "Organ",
-          "price": 10
-        }
-      ]
-    },
-    {
       "id": "gloria-patri",
       "title": "Gloria Patri",
-      "credits": "Tune: GREATOREX. Henry W. Greatorex (1851); the tune index also lists Charles Meineke; text: Traditional doxology text",
+      "credits": "Tune: GREATOREX. Henry W. Greatorex (1851); text: Traditional doxology text",
       "description": "A short festal setting of the Gloria Patri for organ and choir.",
       "group": "Hymns",
       "versions": [
@@ -281,7 +225,7 @@
     {
       "id": "carnival-of-the-animals",
       "title": "Carnival of the Animals (complete, 14 movements)",
-      "credits": "Camille Saint-Saens (1886; published 1922)",
+      "credits": "Camille Saint-Saëns (1886; published 1922)",
       "description": "Samuel Metzger's organ transcription of all 14 movements of Saint-Saëns's Carnival of the Animals, sold as a complete set.",
       "group": "Transcriptions",
       "versions": [
@@ -307,25 +251,6 @@
         {
           "id": "organ-and-brass-full-score",
           "label": "Organ and brass (full score)",
-          "price": 30
-        }
-      ]
-    },
-    {
-      "id": "feierlicher-einzug-strauss",
-      "title": "Feierlicher Einzug der Ritter des Johanniter-Ordens (Festival Procession)",
-      "credits": "Richard Strauss (TrV 224, 1909)",
-      "description": "Strauss's ceremonial march for organ, or for brass, percussion and organ.",
-      "group": "Transcriptions",
-      "versions": [
-        {
-          "id": "organ-organ-score",
-          "label": "Organ (organ score)",
-          "price": 10
-        },
-        {
-          "id": "brass-percussion-and-organ-full-score",
-          "label": "Brass, percussion and organ (full score)",
           "price": 30
         }
       ]
