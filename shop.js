@@ -30,7 +30,7 @@
 
   function renderShop() {
     var root = document.getElementById("shop-catalog");
-    if (!root || !catalog) return;
+    if (!root || !catalog || !Array.isArray(catalog.items)) return;
     root.innerHTML = "";
     var groups = [];
     catalog.items.forEach(function (item) {
@@ -44,7 +44,8 @@
       catalog.items.filter(function (item) {
         return (item.group || "Sheet Music") === group;
       }).forEach(function (item) {
-        list.appendChild(renderItem(item));
+        var card = renderItem(item);
+        if (card) list.appendChild(card);
       });
       section.appendChild(list);
       root.appendChild(section);
@@ -56,6 +57,10 @@
   }
 
   function renderItem(item) {
+    var gate = window.MetzgerShopGate;
+    if (!gate || !item || !Array.isArray(item.versions) || !item.versions.length) return null;
+    var paymentUrl = gate.normalizedPaymentUrl(item.paymentUrl);
+    if (!paymentUrl) return null;
     var article = el("article", { class: "item shop-item reveal", id: item.id });
     var body = el("div", { class: "item-body" });
     body.appendChild(el("h3", { text: item.title }));
@@ -63,7 +68,8 @@
     if (item.description) body.appendChild(el("p", { class: "shop-copy", text: item.description }));
     if (item.copyright) body.appendChild(el("p", { class: "shop-copyright", text: item.copyright }));
     var versions = el("div", { class: "shop-versions" });
-    (item.versions || []).forEach(function (version) {
+    item.versions.forEach(function (version) {
+      if (!version || !gate.validPrice(version.price) || !version.label) return;
       var row = el("div", { class: "shop-version" });
       row.appendChild(el("span", { class: "shop-version-label", text: version.label }));
       var price = el("span", { class: "price", text: formatPrice(version.price) + " " });
@@ -71,21 +77,22 @@
       row.appendChild(price);
       versions.appendChild(row);
     });
+    if (!versions.childNodes.length) return null;
     body.appendChild(versions);
-    body.appendChild(el("p", {
-      class: "shop-copy",
-      text: "Choose the version on PayPal’s page. After payment, Samuel emails the PDF, usually within 24–48 hours."
-    }));
-    if (window.MetzgerShopGate && window.MetzgerShopGate.validPaymentUrl(item.paymentUrl)) {
-      body.appendChild(el("a", {
-        class: "btn",
-        href: item.paymentUrl,
-        target: "_blank",
-        rel: "noopener",
-        text: "Buy on PayPal",
-        "aria-label": "Buy on PayPal: " + item.title
-      }));
-    }
+    var note = item.versions.length > 1
+      ? "Choose the version on PayPal’s page. After payment, Samuel emails the PDF, usually within 24–48 hours."
+      : "After payment, Samuel emails the PDF, usually within 24–48 hours.";
+    body.appendChild(el("p", { class: "shop-copy", text: note }));
+    var buy = el("a", {
+      class: "btn",
+      href: paymentUrl,
+      target: "_blank",
+      rel: "noopener",
+      "aria-label": "Buy on PayPal: " + item.title + " (opens in a new tab)"
+    });
+    buy.appendChild(document.createTextNode("Buy on PayPal"));
+    buy.appendChild(el("span", { class: "shop-new-tab", text: " (opens in a new tab)" }));
+    body.appendChild(buy);
     article.appendChild(body);
     return article;
   }
@@ -106,19 +113,28 @@
 
   if (document.body.getAttribute("data-shop-page") !== "shop") return;
 
-  window.MetzgerShopGate.load().then(function (result) {
-    if (!result.ready) {
+  var load = window.MetzgerShopGate && (window.MetzgerShopGate.initialLoad || window.MetzgerShopGate.load());
+  if (!load) {
+    showComingSoon();
+    return;
+  }
+  load.then(function (result) {
+    try {
+      if (!result.ready) {
+        showComingSoon();
+        return;
+      }
+      catalog = result.catalog;
+      var coming = document.getElementById("shop-coming-soon");
+      var catalogRoot = document.getElementById("shop-catalog");
+      var lede = document.getElementById("shop-lede");
+      if (coming) coming.hidden = true;
+      if (catalogRoot) catalogRoot.hidden = false;
+      if (lede) lede.hidden = false;
+      renderShop();
+      revealNew();
+    } catch (e) {
       showComingSoon();
-      return;
     }
-    catalog = result.catalog;
-    var coming = document.getElementById("shop-coming-soon");
-    var catalogRoot = document.getElementById("shop-catalog");
-    var lede = document.getElementById("shop-lede");
-    if (coming) coming.hidden = true;
-    if (catalogRoot) catalogRoot.hidden = false;
-    if (lede) lede.hidden = false;
-    renderShop();
-    revealNew();
-  });
+  }).catch(showComingSoon);
 })();

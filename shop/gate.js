@@ -1,4 +1,4 @@
-/* Show the shop only when shopEnabled is true and every title has a PayPal payment URL. */
+/* Show the shop only when shopEnabled is true and every title has a unique PayPal payment URL. */
 (function () {
   function catalogUrl() {
     var scripts = document.getElementsByTagName("script");
@@ -11,22 +11,84 @@
     return "shop/catalog.json";
   }
 
-  function validPaymentUrl(value) {
+  function validPrice(price) {
+    if (typeof price !== "number" || !isFinite(price) || price <= 0) return false;
+    var cents = Math.round(price * 100);
+    return cents > 0 && cents / 100 === price;
+  }
+
+  function paymentKey(value) {
+    if (typeof value !== "string") return "";
     try {
-      var url = new URL(String(value || ""));
-      return url.protocol === "https:" && url.hostname === "www.paypal.com";
+      var url = new URL(value.trim());
+      if (url.origin !== "https://www.paypal.com" || url.username || url.password || url.port) return "";
+      if (/^\/ncp\/payment\/[A-Za-z0-9_-]+\/?$/.test(url.pathname)) {
+        return url.origin + url.pathname.replace(/\/$/, "");
+      }
+      if (url.pathname === "/cgi-bin/webscr") {
+        var cmd = url.searchParams.get("cmd");
+        var buttonId = url.searchParams.get("hosted_button_id");
+        if ((cmd === "_s-xclick" || cmd === "_xclick") && buttonId && /^[A-Za-z0-9]+$/.test(buttonId)) {
+          return url.origin + url.pathname + "?hosted_button_id=" + buttonId;
+        }
+      }
+      return "";
     } catch (e) {
-      return false;
+      return "";
     }
   }
 
-  function shopReady(catalog) {
-    if (!catalog || catalog.shopEnabled !== true || !Array.isArray(catalog.items) || !catalog.items.length) {
+  function validPaymentUrl(value) {
+    return !!paymentKey(value);
+  }
+
+  function normalizedPaymentUrl(value) {
+    var key = paymentKey(value);
+    if (!key) return "";
+    try {
+      return new URL(String(value).trim()).href;
+    } catch (e) {
+      return "";
+    }
+  }
+
+  function validItem(item, ids) {
+    if (!item || typeof item.id !== "string" || !item.id || ids[item.id]) return false;
+    if (typeof item.title !== "string" || !item.title.trim()) return false;
+    if (!Array.isArray(item.versions) || !item.versions.length) return false;
+    var versionIds = {};
+    for (var i = 0; i < item.versions.length; i++) {
+      var version = item.versions[i];
+      if (!version || typeof version.id !== "string" || !version.id || versionIds[version.id]) return false;
+      if (typeof version.label !== "string" || !version.label.trim()) return false;
+      if (!validPrice(version.price)) return false;
+      versionIds[version.id] = true;
+    }
+    if (item.paymentUrl != null && !validPaymentUrl(item.paymentUrl)) return false;
+    ids[item.id] = true;
+    return true;
+  }
+
+  function catalogValid(catalog) {
+    if (!catalog || catalog.currency !== "USD" || !Array.isArray(catalog.items) || !catalog.items.length) {
       return false;
     }
-    return catalog.items.every(function (item) {
-      return item && validPaymentUrl(item.paymentUrl);
-    });
+    var ids = {};
+    for (var i = 0; i < catalog.items.length; i++) {
+      if (!validItem(catalog.items[i], ids)) return false;
+    }
+    return true;
+  }
+
+  function shopReady(catalog) {
+    if (!catalogValid(catalog) || catalog.shopEnabled !== true) return false;
+    var seen = {};
+    for (var i = 0; i < catalog.items.length; i++) {
+      var key = paymentKey(catalog.items[i].paymentUrl);
+      if (!key || seen[key]) return false;
+      seen[key] = true;
+    }
+    return true;
   }
 
   function applyNav(ready) {
@@ -38,25 +100,31 @@
     });
   }
 
+  function load() {
+    return fetch(catalogUrl(), { cache: "no-store" }).then(function (res) {
+      if (!res.ok) throw new Error("Catalog could not be loaded");
+      return res.json();
+    }).then(function (catalog) {
+      var ready = shopReady(catalog);
+      applyNav(ready);
+      return { catalog: catalog, ready: ready };
+    }).catch(function () {
+      applyNav(false);
+      return { catalog: null, ready: false };
+    });
+  }
+
   window.MetzgerShopGate = {
+    validPrice: validPrice,
     validPaymentUrl: validPaymentUrl,
+    normalizedPaymentUrl: normalizedPaymentUrl,
+    paymentKey: paymentKey,
+    catalogValid: catalogValid,
     shopReady: shopReady,
     applyNav: applyNav,
-    load: function () {
-      return fetch(catalogUrl(), { cache: "no-store" }).then(function (res) {
-        if (!res.ok) throw new Error("Catalog could not be loaded");
-        return res.json();
-      }).then(function (catalog) {
-        var ready = shopReady(catalog);
-        applyNav(ready);
-        return { catalog: catalog, ready: ready };
-      }).catch(function () {
-        applyNav(false);
-        return { catalog: null, ready: false };
-      });
-    }
+    load: load
   };
 
   applyNav(false);
-  window.MetzgerShopGate.load();
+  window.MetzgerShopGate.initialLoad = load();
 })();

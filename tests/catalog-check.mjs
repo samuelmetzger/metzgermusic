@@ -17,13 +17,31 @@ const forbidden = [
   "FAITHFULNESS"
 ];
 
-function validPaymentUrl(value) {
-  if (value == null) return true;
+function validPrice(price) {
+  if (typeof price !== "number" || !Number.isFinite(price) || price <= 0) return false;
+  const cents = Math.round(price * 100);
+  return cents > 0 && cents / 100 === price;
+}
+
+function paymentKey(value) {
+  if (value == null) return null;
+  if (typeof value !== "string") return "";
   try {
-    const url = new URL(String(value));
-    return url.protocol === "https:" && url.hostname === "www.paypal.com";
+    const url = new URL(value.trim());
+    if (url.origin !== "https://www.paypal.com" || url.username || url.password || url.port) return "";
+    if (/^\/ncp\/payment\/[A-Za-z0-9_-]+\/?$/.test(url.pathname)) {
+      return url.origin + url.pathname.replace(/\/$/, "");
+    }
+    if (url.pathname === "/cgi-bin/webscr") {
+      const cmd = url.searchParams.get("cmd");
+      const buttonId = url.searchParams.get("hosted_button_id");
+      if ((cmd === "_s-xclick" || cmd === "_xclick") && buttonId && /^[A-Za-z0-9]+$/.test(buttonId)) {
+        return url.origin + url.pathname + "?hosted_button_id=" + buttonId;
+      }
+    }
+    return "";
   } catch {
-    return false;
+    return "";
   }
 }
 
@@ -36,50 +54,82 @@ if (!Array.isArray(catalog.items) || catalog.items.length !== 16) {
   errors.push("catalog must contain 16 titles");
 }
 const ids = new Set();
+const paymentKeys = new Set();
 let versions = 0;
+let configuredLinks = 0;
 for (const item of catalog.items || []) {
+  if (!item || typeof item.id !== "string" || !item.id) errors.push("each title needs an id");
   if (ids.has(item.id)) errors.push("duplicate item id " + item.id);
   ids.add(item.id);
+  if (typeof item.title !== "string" || !item.title.trim()) errors.push((item.id || "item") + " needs a title");
   const blob = JSON.stringify(item);
   for (const word of forbidden) {
-    if (blob.includes(word)) errors.push(item.title + " contains forbidden text: " + word);
+    if (blob.includes(word)) errors.push((item.title || item.id) + " contains forbidden text: " + word);
   }
-  if (!Object.prototype.hasOwnProperty.call(item, "paymentUrl") || !validPaymentUrl(item.paymentUrl)) {
-    errors.push(item.title + " paymentUrl must be null or https://www.paypal.com/...");
+  if (!Object.prototype.hasOwnProperty.call(item, "paymentUrl")) {
+    errors.push((item.title || item.id) + " needs paymentUrl");
+  } else {
+    const key = paymentKey(item.paymentUrl);
+    if (key === "") errors.push((item.title || item.id) + " paymentUrl must be null or a PayPal payment link");
+    if (key) {
+      configuredLinks += 1;
+      if (paymentKeys.has(key)) errors.push("duplicate paymentUrl " + key);
+      paymentKeys.add(key);
+    }
   }
-  if (item.previewImage) errors.push(item.title + " should not use a preview image");
-  if (item.id === "carnival-of-the-animals") {
-    if (!Array.isArray(item.versions) || item.versions.length !== 1) {
-      errors.push("Carnival of the Animals must be sold only as one complete-set PDF");
-    }
-    const version = item.versions && item.versions[0];
-    if (version && version.kind !== "complete-set") {
-      errors.push("Carnival of the Animals version must be the complete set");
-    }
+  if (item.previewImage) errors.push((item.title || item.id) + " should not use a preview image");
+  if (!Array.isArray(item.versions) || !item.versions.length) {
+    errors.push((item.title || item.id) + " needs at least one version");
   }
   const versionIds = new Set();
   for (const version of item.versions || []) {
     versions += 1;
+    if (!version || typeof version.id !== "string" || !version.id) errors.push((item.title || item.id) + " has a version without an id");
     if (versionIds.has(version.id)) errors.push("duplicate version id " + item.id + ":" + version.id);
     versionIds.add(version.id);
-    if (typeof version.price !== "number" || !Number.isFinite(version.price) || !(version.price > 0)) {
-      errors.push(item.title + " / " + version.id + " needs a positive USD price");
+    if (!version || typeof version.label !== "string" || !version.label.trim()) {
+      errors.push((item.title || item.id) + " has a version without a label");
+    }
+    if (!version || !validPrice(version.price)) {
+      errors.push((item.title || item.id) + " / " + ((version && version.id) || "?") + " needs a positive USD price in cents");
     }
   }
 }
 
-const carnival = (catalog.items || []).find((item) => item.id === "carnival-of-the-animals");
+const carnivalItems = (catalog.items || []).filter((item) => item.id === "carnival-of-the-animals");
+if (carnivalItems.length !== 1) errors.push("catalog must contain exactly one Carnival of the Animals item");
+const carnival = carnivalItems[0];
+if (carnival) {
+  if (!Array.isArray(carnival.versions) || carnival.versions.length !== 1) {
+    errors.push("Carnival of the Animals must be sold only as one complete-set PDF");
+  }
+  const version = carnival.versions && carnival.versions[0];
+  if (!version || version.kind !== "complete-set") {
+    errors.push("Carnival of the Animals version must be the complete set");
+  }
+  if (version && !/complete set/i.test(version.label || "")) {
+    errors.push("Carnival of the Animals label must say complete set");
+  }
+}
+
 const carnivalPrice = carnival && carnival.versions && carnival.versions[0] && carnival.versions[0].price;
 const sheet = fs.readFileSync(path.join(root, "sheet-music.html"), "utf8");
 const contact = fs.readFileSync(path.join(root, "contact.html"), "utf8");
-if (carnivalPrice) {
+if (!carnivalPrice) {
+  errors.push("Carnival price check cannot run without the Carnival catalog item");
+} else {
   const priceText = "$" + carnivalPrice;
-  if (!sheet.includes("Carnival of the Animals") || !sheet.includes(priceText)) {
-    errors.push("sheet-music.html must list Carnival / Vol. 2 at the catalog price");
+  const vol2 = sheet.split('id="transcriptions-for-the-symphonic-organ-vol-2"')[1] || "";
+  if (!vol2.includes("Carnival of the Animals") || !vol2.includes(priceText)) {
+    errors.push("sheet-music.html Vol. 2 article must list Carnival at the catalog price");
   }
   if (!contact.includes("Vol. 2 (PDF)</span><span class=\"price\">" + priceText)) {
     errors.push("contact.html must list Vol. 2 at the catalog price");
   }
+}
+
+if (catalog.shopEnabled === true && configuredLinks !== (catalog.items || []).length) {
+  errors.push("an enabled shop needs a unique PayPal payment link for every title");
 }
 
 const banned = [

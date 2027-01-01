@@ -168,4 +168,5 @@ html:not(.shop-live) [data-shop-nav] { display: none !important; }
 .shop-version { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 16px; }
 .shop-version-label { flex: 1 1 220px; color: var(--ink-2); font-size: 14px; }
 .shop-version .price { margin-right: 4px; }
-.shop-coming-soon[hidden], #shop-catalog[hidden] { display: none; }
+.shop-coming-soon[hidden], #shop-catalog[hidden], #shop-lede[hidden] { display: none; }
+.shop-new-tab { font-size: 12px; letter-spacing: 0.04em; }

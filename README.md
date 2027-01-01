@@ -40,3 +40,10 @@ The form posts to Formspree (form ID in contact.html). Messages go to the addres
 ## Shop
 
 PDF sales go through shop.html and PayPal payment links. Setup is in SHOP-README.md. Do not add PDF files or download links to the repository.
+
+Launch checklist:
+
+1. Create one PayPal payment link per title, with a priced Version variant when a title has more than one edition.
+2. Verify that every PayPal variant label and USD price matches `shop/catalog.json`.
+3. Paste each unique link into that title’s `paymentUrl`, then set `shopEnabled` to `true` only after the checks above.
+4. Disabling the site shop (`shopEnabled: false`) does not deactivate the PayPal links. Deactivate or delete those links in PayPal as well.

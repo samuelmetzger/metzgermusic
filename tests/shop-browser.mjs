@@ -49,11 +49,18 @@ const server = http.createServer((req, res) => {
   });
 });
 
+function disabledCatalog() {
+  const copy = JSON.parse(JSON.stringify(catalog));
+  copy.shopEnabled = false;
+  copy.items.forEach((item) => { item.paymentUrl = null; });
+  return JSON.stringify(copy);
+}
+
 function enabledCatalog() {
   const copy = JSON.parse(JSON.stringify(catalog));
   copy.shopEnabled = true;
   copy.items.forEach((item, i) => {
-    item.paymentUrl = "https://www.paypal.com/ncp/payment/TEST" + i;
+    item.paymentUrl = "https://www.paypal.com/ncp/payment/PLB-TEST" + i;
   });
   return JSON.stringify(copy);
 }
@@ -87,14 +94,16 @@ async function withPage(fn) {
 }
 
 try {
-  catalogOverride = null;
+  catalogOverride = disabledCatalog();
   await withPage(async (page, errors) => {
     await page.goto(BASE + "/index.html", { waitUntil: "networkidle0" });
     const hidden = await page.$eval("[data-shop-nav]", (el) => getComputedStyle(el).display === "none");
     check("disabled shop hides the Shop nav link", hidden);
     await page.goto(BASE + "/shop.html", { waitUntil: "networkidle0" });
     const coming = await page.$eval("#shop-coming-soon", (el) => !el.hidden && el.textContent.includes("coming soon"));
+    const ledeHidden = await page.$eval("#shop-lede", (el) => el.hidden);
     check("disabled shop page shows coming soon", coming);
+    check("disabled shop hides the purchasing introduction", ledeHidden);
     check("disabled pages have no console errors", errors.length === 0, errors.join(" | "));
   });
 
@@ -108,12 +117,18 @@ try {
         href: n.getAttribute("href"),
         target: n.getAttribute("target"),
         rel: n.getAttribute("rel"),
-        text: n.textContent
+        text: n.textContent,
+        label: n.getAttribute("aria-label")
+      })));
+      const notes = await page.$$eval(".shop-item", (nodes) => nodes.map((node) => ({
+        versions: node.querySelectorAll(".shop-version").length,
+        text: node.textContent
       })));
       const overflow = await page.evaluate(() => document.documentElement.scrollWidth > document.documentElement.clientWidth + 1);
       const images = await page.$$eval("#shop-catalog img", (nodes) => nodes.length);
       check("shop lists 16 titles at " + width, titles.length === 16, String(titles.length));
-      check("each title has a PayPal link at " + width, links.length === 16 && links.every((link) => link.target === "_blank" && /noopener/.test(link.rel || "") && link.text === "Buy on PayPal"));
+      check("each title has a PayPal link at " + width, links.length === 16 && links.every((link) => link.target === "_blank" && /noopener/.test(link.rel || "") && link.text.includes("Buy on PayPal") && /opens in a new tab/.test(link.label || "")));
+      check("single-edition cards do not ask buyers to choose a version at " + width, notes.every((note) => note.versions > 1 || !note.text.includes("Choose the version")));
       check("shop has no horizontal overflow at " + width, !overflow);
       check("shop has no broken preview images at " + width, images === 0);
       check("shop has no console errors at " + width, errors.length === 0, errors.join(" | "));
@@ -123,7 +138,7 @@ try {
   await withPage(async (page, errors) => {
     await page.goto(BASE + "/shop/thanks.html", { waitUntil: "networkidle0" });
     const text = await page.$eval("main", (el) => el.textContent);
-    check("thank-you page explains email delivery", text.includes("Thank you") && text.includes("email") && !/verified|transaction/i.test(text), text);
+    check("thank-you page explains email delivery", text.includes("Thank you") && text.includes("PayPal receipt") && text.includes("email") && !/verified/i.test(text), text);
     check("thank-you page has no console errors", errors.length === 0, errors.join(" | "));
   });
 } catch (err) {
