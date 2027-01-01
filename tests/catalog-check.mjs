@@ -17,17 +17,37 @@ const forbidden = [
   "FAITHFULNESS"
 ];
 
+function validPaymentUrl(value) {
+  if (value == null) return true;
+  try {
+    const url = new URL(String(value));
+    return url.protocol === "https:" && url.hostname === "www.paypal.com";
+  } catch {
+    return false;
+  }
+}
+
 const errors = [];
 if (catalog.currency !== "USD") errors.push("catalog currency must be USD");
+if (catalog.shopEnabled !== false && catalog.shopEnabled !== true) {
+  errors.push("shopEnabled must be true or false");
+}
+if (!Array.isArray(catalog.items) || catalog.items.length !== 16) {
+  errors.push("catalog must contain 16 titles");
+}
 const ids = new Set();
 let versions = 0;
-for (const item of catalog.items) {
+for (const item of catalog.items || []) {
   if (ids.has(item.id)) errors.push("duplicate item id " + item.id);
   ids.add(item.id);
   const blob = JSON.stringify(item);
   for (const word of forbidden) {
     if (blob.includes(word)) errors.push(item.title + " contains forbidden text: " + word);
   }
+  if (!Object.prototype.hasOwnProperty.call(item, "paymentUrl") || !validPaymentUrl(item.paymentUrl)) {
+    errors.push(item.title + " paymentUrl must be null or https://www.paypal.com/...");
+  }
+  if (item.previewImage) errors.push(item.title + " should not use a preview image");
   if (item.id === "carnival-of-the-animals") {
     if (!Array.isArray(item.versions) || item.versions.length !== 1) {
       errors.push("Carnival of the Animals must be sold only as one complete-set PDF");
@@ -35,9 +55,6 @@ for (const item of catalog.items) {
     const version = item.versions && item.versions[0];
     if (version && version.kind !== "complete-set") {
       errors.push("Carnival of the Animals version must be the complete set");
-    }
-    if (version && /movement(?!s)/i.test(version.label) && !/complete set/i.test(version.label)) {
-      errors.push("Carnival of the Animals must not be sold as individual movements");
     }
   }
   const versionIds = new Set();
@@ -51,7 +68,7 @@ for (const item of catalog.items) {
   }
 }
 
-const carnival = catalog.items.find((item) => item.id === "carnival-of-the-animals");
+const carnival = (catalog.items || []).find((item) => item.id === "carnival-of-the-animals");
 const carnivalPrice = carnival && carnival.versions && carnival.versions[0] && carnival.versions[0].price;
 const sheet = fs.readFileSync(path.join(root, "sheet-music.html"), "utf8");
 const contact = fs.readFileSync(path.join(root, "contact.html"), "utf8");
@@ -65,6 +82,15 @@ if (carnivalPrice) {
   }
 }
 
+const banned = [
+  /cart\.html/,
+  /shop-thanks\.html/,
+  /paypal\.com\/sdk/,
+  /localStorage/,
+  /Smart Buttons/,
+  /paypalClientId/,
+  /data-cart-count/
+];
 function walk(dir) {
   for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
     if (entry.name === ".git" || entry.name === "tests" || entry.name === "node_modules") continue;
@@ -72,17 +98,27 @@ function walk(dir) {
     if (entry.isDirectory()) walk(full);
     else {
       if (entry.name.toLowerCase().endsWith(".pdf")) errors.push("PDF committed: " + full);
-      const text = fs.readFileSync(full);
-      if (text.includes(Buffer.from("dropbox.com", "utf8")) || text.includes(Buffer.from("/Dropbox", "utf8"))) {
+      const buf = fs.readFileSync(full);
+      if (buf.includes(Buffer.from("dropbox.com", "utf8")) || buf.includes(Buffer.from("/Dropbox", "utf8"))) {
         errors.push("Dropbox path in " + full);
+      }
+      if (/\.(html|js|css|md|json)$/.test(entry.name)) {
+        const text = buf.toString("utf8");
+        for (const pattern of banned) {
+          if (pattern.test(text)) errors.push(full.replace(root + "/", "") + " still references " + pattern);
+        }
       }
     }
   }
 }
 walk(root);
 
+if (fs.existsSync(path.join(root, "cart.html"))) errors.push("cart.html should be removed");
+if (fs.existsSync(path.join(root, "shop-thanks.html"))) errors.push("shop-thanks.html should be removed");
+if (!fs.existsSync(path.join(root, "shop/thanks.html"))) errors.push("shop/thanks.html is missing");
+
 if (errors.length) {
   console.error(errors.join("\n"));
   process.exit(1);
 }
-console.log("catalog-check ok:", catalog.items.length, "items,", versions, "versions");
+console.log("catalog-check ok:", catalog.items.length, "titles,", versions, "versions");

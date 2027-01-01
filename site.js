@@ -41,9 +41,6 @@
     if (img.complete && img.naturalWidth === 0) live();
   });
 
-  // Cart badge is maintained by shop/cart.js so withdrawn titles and quantity limits stay consistent.
-  if (window.MetzgerCartBadge && window.MetzgerCartBadge.refresh) window.MetzgerCartBadge.refresh();
-
   // Contact form (Formspree) — sends without leaving the page
   var form = document.getElementById('contact-form');
   var status = document.getElementById('cf-status');

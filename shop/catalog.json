@@ -1,5 +1,6 @@
 {
   "currency": "USD",
+  "shopEnabled": false,
   "items": [
     {
       "id": "when-i-survey-the-wondrous-cross-hamburg",
@@ -20,7 +21,8 @@
           "price": 30,
           "kind": "ensemble"
         }
-      ]
+      ],
+      "paymentUrl": null
     },
     {
       "id": "a-mighty-fortress-is-our-god",
@@ -41,7 +43,8 @@
           "price": 30,
           "kind": "ensemble"
         }
-      ]
+      ],
+      "paymentUrl": null
     },
     {
       "id": "glorious-things-of-thee-are-spoken",
@@ -56,7 +59,8 @@
           "price": 10,
           "kind": "organ"
         }
-      ]
+      ],
+      "paymentUrl": null
     },
     {
       "id": "it-is-well-with-my-soul",
@@ -71,7 +75,8 @@
           "price": 10,
           "kind": "organ"
         }
-      ]
+      ],
+      "paymentUrl": null
     },
     {
       "id": "now-thank-we-all-our-god",
@@ -92,7 +97,8 @@
           "price": 30,
           "kind": "ensemble"
         }
-      ]
+      ],
+      "paymentUrl": null
     },
     {
       "id": "praise-to-the-lord-the-almighty",
@@ -113,7 +119,8 @@
           "price": 30,
           "kind": "ensemble"
         }
-      ]
+      ],
+      "paymentUrl": null
     },
     {
       "id": "silent-night",
@@ -134,7 +141,8 @@
           "price": 30,
           "kind": "ensemble"
         }
-      ]
+      ],
+      "paymentUrl": null
     },
     {
       "id": "gloria-patri",
@@ -149,7 +157,8 @@
           "price": 10,
           "kind": "organ"
         }
-      ]
+      ],
+      "paymentUrl": null
     },
     {
       "id": "doxology",
@@ -164,7 +173,8 @@
           "price": 10,
           "kind": "organ"
         }
-      ]
+      ],
+      "paymentUrl": null
     },
     {
       "id": "the-liberty-bell",
@@ -179,7 +189,8 @@
           "price": 10,
           "kind": "organ"
         }
-      ]
+      ],
+      "paymentUrl": null
     },
     {
       "id": "the-thunderer",
@@ -194,7 +205,8 @@
           "price": 10,
           "kind": "organ"
         }
-      ]
+      ],
+      "paymentUrl": null
     },
     {
       "id": "o-holy-night",
@@ -209,7 +221,8 @@
           "price": 10,
           "kind": "organ"
         }
-      ]
+      ],
+      "paymentUrl": null
     },
     {
       "id": "jesu-joy-of-mans-desiring",
@@ -224,7 +237,8 @@
           "price": 10,
           "kind": "organ"
         }
-      ]
+      ],
+      "paymentUrl": null
     },
     {
       "id": "hallelujah-chorus",
@@ -239,7 +253,8 @@
           "price": 10,
           "kind": "organ"
         }
-      ]
+      ],
+      "paymentUrl": null
     },
     {
       "id": "carnival-of-the-animals",
@@ -254,7 +269,8 @@
           "price": 25,
           "kind": "complete-set"
         }
-      ]
+      ],
+      "paymentUrl": null
     },
     {
       "id": "jauchzet-frohlocket",
@@ -275,7 +291,8 @@
           "price": 30,
           "kind": "ensemble"
         }
-      ]
+      ],
+      "paymentUrl": null
     }
   ]
 }
