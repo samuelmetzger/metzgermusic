@@ -20,7 +20,7 @@ Creating payment links requires a PayPal business account. The merchant cannot c
 
 Do not set `shopEnabled` to `true` until every step below is done.
 
-1. Decide what each ensemble edition includes, correct any labels that disagree with the scores, and decide the printing limit and refund policy. Those decisions are still open; see the TODOs below.
+1. Decide the printing limit and refund policy. Edition contents are settled: each hymn organ edition includes the choir descant, and each orchestration includes the full score and all instrumental parts. Printing limits and refunds are still open; see the TODO below.
 2. In PayPal, create one payment link per title. For titles with more than one edition, add one Version variant and price each option separately. Disable customer-entered amounts. Limit quantity to one where appropriate. Turn off shipping address collection and shipping charges for digital delivery. Configure taxes and fees deliberately.
 3. Set the PayPal return URL to `https://www.metzgermusic.com/shop/thanks.html` if you want buyers to land on the thank-you page. That page does not verify payment. The PayPal receipt is the payment confirmation.
 4. Open `shop/catalog.json`. Paste each link into that title’s `paymentUrl`. Do not reuse a link across titles.
@@ -54,7 +54,9 @@ The catalog lives in `shop/catalog.json`. Each item has:
 
 Each edition has its own price in `shop/catalog.json`. Do not assume a flat organ or ensemble price.
 
-TODO: Samuel still needs to say whether each ensemble edition includes parts, the full score only, or both. Praise to the Lord’s ensemble label is “Strings, organ and choir (2024)” and does not say “full score.” A Mighty Fortress and Jauchzet mention percussion or timpani that the “Organ and brass” label leaves out. Gloria Patri and Doxology are described as for organ and choir but sold as “Organ.” Do not change those labels or descriptions until he decides. The launch checklist also needs his printing-limit and refund policy.
+Current display prices: hymn organ editions with choir descant are $15; the six orchestrations are $28 and include the full score and all instrumental parts; The Liberty Bell, The Thunderer, O Holy Night, Jesu, Joy of Man’s Desiring, and the Hallelujah Chorus are $10; Jauchzet, frohlocket! for organ is $15; Carnival of the Animals is $25 for the complete set.
+
+TODO: The launch checklist still needs Samuel’s printing-limit and refund policy.
 
 TODO: Transcriptions Vol. 1 is still offered for $15 outside the shop and includes five titles that the shop also sells singly. Samuel still needs to decide whether to retire or reprice Vol. 1, and whether its *Quia respexit* and *In Paradisum* arrangements are the MorningStar editions.
 

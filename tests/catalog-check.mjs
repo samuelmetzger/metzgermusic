@@ -132,6 +132,38 @@ if (catalog.shopEnabled === true && configuredLinks !== (catalog.items || []).le
   errors.push("an enabled shop needs a unique PayPal payment link for every title");
 }
 
+const hymnIds = new Set([
+  "when-i-survey-the-wondrous-cross-hamburg",
+  "a-mighty-fortress-is-our-god",
+  "glorious-things-of-thee-are-spoken",
+  "it-is-well-with-my-soul",
+  "now-thank-we-all-our-god",
+  "praise-to-the-lord-the-almighty",
+  "silent-night",
+  "gloria-patri",
+  "doxology"
+]);
+for (const item of catalog.items || []) {
+  const description = item.description || "";
+  for (const version of item.versions || []) {
+    if (hymnIds.has(item.id) && version.kind === "organ") {
+      if (version.price !== 15) errors.push(item.title + " organ edition must be $15");
+      if (!/choir descant/i.test(version.label || "") || !/choir descant/i.test(description)) {
+        errors.push(item.title + " organ edition must say it includes the choir descant");
+      }
+    }
+    if (version.kind === "ensemble") {
+      if (version.price !== 28) errors.push(item.title + " orchestration must be $28");
+      if (!/full score/i.test(version.label || "") || !/instrumental parts/i.test(version.label || "")) {
+        errors.push(item.title + " orchestration label must say full score and all instrumental parts");
+      }
+      if (!/full score/i.test(description) || !/instrumental parts/i.test(description)) {
+        errors.push(item.title + " description must say the orchestration includes the full score and all instrumental parts");
+      }
+    }
+  }
+}
+
 const banned = [
   /cart\.html/,
   /shop-thanks\.html/,
