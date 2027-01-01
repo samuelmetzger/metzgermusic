@@ -1,0 +1,298 @@
+{
+  "currency": "USD",
+  "shopEnabled": false,
+  "items": [
+    {
+      "id": "when-i-survey-the-wondrous-cross-hamburg",
+      "title": "When I Survey the Wondrous Cross (Hamburg)",
+      "credits": "Tune: HAMBURG. Lowell Mason (1824), arranged from a Gregorian chant; text: Isaac Watts (1707)",
+      "description": "A reflective setting of When I Survey. The organ edition includes the choir descant. The strings and organ edition includes the full score and all instrumental parts.",
+      "group": "Hymns",
+      "versions": [
+        {
+          "id": "organ-organ-score",
+          "label": "Organ with choir descant",
+          "price": 15,
+          "kind": "organ"
+        },
+        {
+          "id": "strings-and-organ-full-score",
+          "label": "Strings and organ (full score and all instrumental parts)",
+          "price": 28,
+          "kind": "ensemble"
+        }
+      ],
+      "paymentUrl": null
+    },
+    {
+      "id": "a-mighty-fortress-is-our-god",
+      "title": "A Mighty Fortress Is Our God",
+      "credits": "Tune: EIN FESTE BURG. Martin Luther (1529); text: Martin Luther; English tr. Frederick H. Hedge (1853)",
+      "description": "A festive setting of Luther’s hymn. The organ edition includes the choir descant. The organ and brass edition includes the full score and all instrumental parts.",
+      "group": "Hymns",
+      "versions": [
+        {
+          "id": "organ-choir-organ-pedals",
+          "label": "Organ with choir descant",
+          "price": 15,
+          "kind": "organ"
+        },
+        {
+          "id": "organ-and-brass-full-score",
+          "label": "Organ and brass (full score and all instrumental parts)",
+          "price": 28,
+          "kind": "ensemble"
+        }
+      ],
+      "paymentUrl": null
+    },
+    {
+      "id": "glorious-things-of-thee-are-spoken",
+      "title": "Glorious Things of Thee Are Spoken",
+      "credits": "Tune: AUSTRIAN HYMN. Franz Joseph Haydn (1797); text: John Newton (1779)",
+      "description": "A bright organ setting of Haydn’s AUSTRIAN HYMN. This edition includes the choir descant.",
+      "group": "Hymns",
+      "versions": [
+        {
+          "id": "organ-organ-score",
+          "label": "Organ with choir descant",
+          "price": 15,
+          "kind": "organ"
+        }
+      ],
+      "paymentUrl": null
+    },
+    {
+      "id": "it-is-well-with-my-soul",
+      "title": "It Is Well with My Soul",
+      "credits": "Tune: VILLE DU HAVRE. Philip P. Bliss (1876); text: Horatio G. Spafford (1873)",
+      "description": "An organ setting of Bliss’s hymn, opening with an introduction by Samuel Metzger. This edition includes the choir descant.",
+      "group": "Hymns",
+      "versions": [
+        {
+          "id": "organ",
+          "label": "Organ with choir descant",
+          "price": 15,
+          "kind": "organ"
+        }
+      ],
+      "paymentUrl": null
+    },
+    {
+      "id": "now-thank-we-all-our-god",
+      "title": "Now Thank We All Our God",
+      "credits": "Tune: NUN DANKET ALLE GOTT. Johann Crüger (1647); text: Martin Rinkart (c. 1636); English tr. Catherine Winkworth (1858)",
+      "description": "A festive setting of the German thanksgiving hymn. The organ edition includes the choir descant. The brass quintet, timpani, percussion and organ edition includes the full score and all instrumental parts.",
+      "group": "Hymns",
+      "versions": [
+        {
+          "id": "organ-organ-choir",
+          "label": "Organ with choir descant",
+          "price": 15,
+          "kind": "organ"
+        },
+        {
+          "id": "brass-quintet-timpani-percussion-and-organ-full-score",
+          "label": "Brass quintet, timpani, percussion and organ (full score and all instrumental parts)",
+          "price": 28,
+          "kind": "ensemble"
+        }
+      ],
+      "paymentUrl": null
+    },
+    {
+      "id": "praise-to-the-lord-the-almighty",
+      "title": "Praise to the Lord, the Almighty",
+      "credits": "Tune: LOBE DEN HERREN. Stralsund Gesangbuch (1665); text: Joachim Neander (1680); English tr. Catherine Winkworth (1863)",
+      "description": "A joyful 2024 setting of Praise to the Lord. The organ edition includes the choir descant. The strings, organ and choir edition includes the full score and all instrumental parts.",
+      "group": "Hymns",
+      "versions": [
+        {
+          "id": "organ-2024",
+          "label": "Organ with choir descant",
+          "price": 15,
+          "kind": "organ"
+        },
+        {
+          "id": "strings-organ-and-choir-2024",
+          "label": "Strings, organ and choir (full score and all instrumental parts)",
+          "price": 28,
+          "kind": "ensemble"
+        }
+      ],
+      "paymentUrl": null
+    },
+    {
+      "id": "silent-night",
+      "title": "Silent Night (2026)",
+      "credits": "Tune: STILLE NACHT. Franz Xaver Gruber (1818); text: Joseph Mohr (1816); English tr. John Freeman Young (1859)",
+      "description": "The 2026 setting of Silent Night. The organ edition includes the choir descant. The choir, strings, brass, organ and percussion edition includes the full score and all instrumental parts.",
+      "group": "Hymns",
+      "versions": [
+        {
+          "id": "organ-organ-part",
+          "label": "Organ with choir descant",
+          "price": 15,
+          "kind": "organ"
+        },
+        {
+          "id": "choir-strings-brass-organ-and-percussion-full-score",
+          "label": "Choir, strings, brass, organ and percussion (full score and all instrumental parts)",
+          "price": 28,
+          "kind": "ensemble"
+        }
+      ],
+      "paymentUrl": null
+    },
+    {
+      "id": "gloria-patri",
+      "title": "Gloria Patri",
+      "credits": "Tune: GREATOREX. Henry W. Greatorex (1851); text: Traditional doxology text",
+      "description": "A short festal setting of the Gloria Patri for organ and choir. This edition includes the choir descant.",
+      "group": "Hymns",
+      "versions": [
+        {
+          "id": "organ",
+          "label": "Organ with choir descant",
+          "price": 15,
+          "kind": "organ"
+        }
+      ],
+      "paymentUrl": null
+    },
+    {
+      "id": "doxology",
+      "title": "Doxology (Praise God from Whom All Blessings Flow)",
+      "credits": "Tune: OLD HUNDREDTH. Genevan Psalter (1551); text: Thomas Ken (1674)",
+      "description": "A festive one-page doxology for organ and choir. This edition includes the choir descant.",
+      "group": "Hymns",
+      "versions": [
+        {
+          "id": "organ",
+          "label": "Organ with choir descant",
+          "price": 15,
+          "kind": "organ"
+        }
+      ],
+      "paymentUrl": null
+    },
+    {
+      "id": "the-liberty-bell",
+      "title": "The Liberty Bell",
+      "credits": "John Philip Sousa (1893)",
+      "description": "Sousa’s march transcribed for organ.",
+      "group": "Transcriptions",
+      "versions": [
+        {
+          "id": "organ-solo",
+          "label": "Organ solo",
+          "price": 10,
+          "kind": "organ"
+        }
+      ],
+      "paymentUrl": null
+    },
+    {
+      "id": "the-thunderer",
+      "title": "The Thunderer",
+      "credits": "John Philip Sousa (1889)",
+      "description": "Sousa’s march transcribed for organ.",
+      "group": "Transcriptions",
+      "versions": [
+        {
+          "id": "organ-solo",
+          "label": "Organ solo",
+          "price": 10,
+          "kind": "organ"
+        }
+      ],
+      "paymentUrl": null
+    },
+    {
+      "id": "o-holy-night",
+      "title": "O Holy Night",
+      "credits": "Adolphe Adam (1847)",
+      "description": "Adam’s Christmas song transcribed for organ.",
+      "group": "Transcriptions",
+      "versions": [
+        {
+          "id": "organ-solo",
+          "label": "Organ solo",
+          "price": 10,
+          "kind": "organ"
+        }
+      ],
+      "paymentUrl": null
+    },
+    {
+      "id": "jesu-joy-of-mans-desiring",
+      "title": "Jesu, Joy of Man's Desiring",
+      "credits": "Johann Sebastian Bach (BWV 147)",
+      "description": "Bach’s chorale movement transcribed for organ.",
+      "group": "Transcriptions",
+      "versions": [
+        {
+          "id": "organ-solo",
+          "label": "Organ solo",
+          "price": 10,
+          "kind": "organ"
+        }
+      ],
+      "paymentUrl": null
+    },
+    {
+      "id": "hallelujah-chorus",
+      "title": "Hallelujah Chorus (from Messiah)",
+      "credits": "George Frideric Handel (1741)",
+      "description": "Handel’s Hallelujah Chorus transcribed for organ.",
+      "group": "Transcriptions",
+      "versions": [
+        {
+          "id": "organ-solo",
+          "label": "Organ solo",
+          "price": 10,
+          "kind": "organ"
+        }
+      ],
+      "paymentUrl": null
+    },
+    {
+      "id": "carnival-of-the-animals",
+      "title": "Carnival of the Animals (complete, 14 movements)",
+      "credits": "Camille Saint-Saëns (1886; published 1922)",
+      "description": "Samuel Metzger’s organ transcription of all 14 movements of Saint-Saëns’s Carnival of the Animals, sold as a complete set.",
+      "group": "Transcriptions",
+      "versions": [
+        {
+          "id": "organ-complete-set-14-movements",
+          "label": "Organ (complete set, 14 movements)",
+          "price": 25,
+          "kind": "complete-set"
+        }
+      ],
+      "paymentUrl": null
+    },
+    {
+      "id": "jauchzet-frohlocket",
+      "title": "Jauchzet, frohlocket! (Christmas Oratorio)",
+      "credits": "Johann Sebastian Bach (BWV 248, 1734)",
+      "description": "The opening chorus of Bach’s Christmas Oratorio for organ, or for organ with three trumpets and timpani. The organ and brass edition includes the full score and all instrumental parts.",
+      "group": "Transcriptions",
+      "versions": [
+        {
+          "id": "organ",
+          "label": "Organ",
+          "price": 15,
+          "kind": "organ"
+        },
+        {
+          "id": "organ-and-brass-full-score",
+          "label": "Organ and brass (full score and all instrumental parts)",
+          "price": 28,
+          "kind": "ensemble"
+        }
+      ],
+      "paymentUrl": null
+    }
+  ]
+}
