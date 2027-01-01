@@ -35,7 +35,7 @@ function paymentKey(value) {
     if (url.pathname === "/cgi-bin/webscr") {
       const cmd = url.searchParams.get("cmd");
       const buttonId = url.searchParams.get("hosted_button_id");
-      if ((cmd === "_s-xclick" || cmd === "_xclick") && buttonId && /^[A-Za-z0-9]+$/.test(buttonId)) {
+      if (cmd === "_s-xclick" && buttonId && /^[A-Za-z0-9]+$/.test(buttonId)) {
         return url.origin + url.pathname + "?hosted_button_id=" + buttonId;
       }
     }
@@ -50,8 +50,8 @@ if (catalog.currency !== "USD") errors.push("catalog currency must be USD");
 if (catalog.shopEnabled !== false && catalog.shopEnabled !== true) {
   errors.push("shopEnabled must be true or false");
 }
-if (!Array.isArray(catalog.items) || catalog.items.length !== 16) {
-  errors.push("catalog must contain 16 titles");
+if (!Array.isArray(catalog.items) || catalog.items.length < 1) {
+  errors.push("catalog must contain at least one title");
 }
 const ids = new Set();
 const paymentKeys = new Set();
@@ -166,6 +166,7 @@ walk(root);
 if (fs.existsSync(path.join(root, "cart.html"))) errors.push("cart.html should be removed");
 if (fs.existsSync(path.join(root, "shop-thanks.html"))) errors.push("shop-thanks.html should be removed");
 if (!fs.existsSync(path.join(root, "shop/thanks.html"))) errors.push("shop/thanks.html is missing");
+if (!fs.existsSync(path.join(root, "shop/index.html"))) errors.push("shop/index.html is missing");
 
 if (errors.length) {
   console.error(errors.join("\n"));

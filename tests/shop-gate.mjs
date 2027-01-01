@@ -50,7 +50,8 @@ if (gate.shopReady(disabledConfigured)) errors.push("disabled fixture must stay 
 const enabledMissing = withLinks(catalog);
 enabledMissing.shopEnabled = true;
 enabledMissing.items[0].paymentUrl = null;
-if (gate.shopReady(enabledMissing)) errors.push("enabled fixture must stay hidden while any paymentUrl is missing");
+if (gate.shopReady(enabledMissing)) errors.push("launch gate must stay closed while any paymentUrl is missing");
+if (!gate.shopOpen(enabledMissing)) errors.push("an enabled shop with one missing URL should still open, with that title unavailable");
 
 const enabledValid = withLinks(catalog);
 enabledValid.shopEnabled = true;
@@ -66,7 +67,8 @@ if (catalog.shopEnabled !== true && committedReady) {
 
 const duplicate = clone(enabledValid);
 duplicate.items[1].paymentUrl = duplicate.items[0].paymentUrl;
-if (gate.shopReady(duplicate)) errors.push("duplicate payment URLs must keep the shop hidden");
+if (gate.shopReady(duplicate)) errors.push("duplicate payment URLs must keep the launch gate closed");
+if (!gate.shopOpen(duplicate)) errors.push("an enabled shop with a duplicate URL should still open");
 
 const homepage = clone(enabledValid);
 homepage.items[0].paymentUrl = "https://www.paypal.com/";
@@ -95,6 +97,11 @@ if (gate.shopReady(httpUrl)) errors.push("shop must reject non-HTTPS payment URL
 const hosted = clone(enabledValid);
 hosted.items[0].paymentUrl = "https://www.paypal.com/cgi-bin/webscr?cmd=_s-xclick&hosted_button_id=ABC123XYZ";
 if (!gate.shopReady(hosted)) errors.push("hosted-button payment links should be accepted");
+
+const editablePrice = clone(enabledValid);
+editablePrice.items[0].paymentUrl = "https://www.paypal.com/cgi-bin/webscr?cmd=_xclick&hosted_button_id=ABC123XYZ&amount=0.01";
+if (gate.validPaymentUrl(editablePrice.items[0].paymentUrl)) errors.push("cmd=_xclick links must be rejected");
+if (gate.shopReady(editablePrice)) errors.push("cmd=_xclick links must keep the launch gate closed");
 
 const missingPrice = clone(enabledValid);
 delete missingPrice.items[0].versions[0].price;

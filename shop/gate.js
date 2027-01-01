@@ -1,4 +1,4 @@
-/* Show the shop only when shopEnabled is true and every title has a unique PayPal payment URL. */
+/* Show the shop when shopEnabled is true. Launch still requires every title to have a unique PayPal payment URL. */
 (function () {
   function catalogUrl() {
     var scripts = document.getElementsByTagName("script");
@@ -28,7 +28,7 @@
       if (url.pathname === "/cgi-bin/webscr") {
         var cmd = url.searchParams.get("cmd");
         var buttonId = url.searchParams.get("hosted_button_id");
-        if ((cmd === "_s-xclick" || cmd === "_xclick") && buttonId && /^[A-Za-z0-9]+$/.test(buttonId)) {
+        if (cmd === "_s-xclick" && buttonId && /^[A-Za-z0-9]+$/.test(buttonId)) {
           return url.origin + url.pathname + "?hosted_button_id=" + buttonId;
         }
       }
@@ -64,7 +64,6 @@
       if (!validPrice(version.price)) return false;
       versionIds[version.id] = true;
     }
-    if (item.paymentUrl != null && !validPaymentUrl(item.paymentUrl)) return false;
     ids[item.id] = true;
     return true;
   }
@@ -80,23 +79,47 @@
     return true;
   }
 
-  function shopReady(catalog) {
-    if (!catalogValid(catalog) || catalog.shopEnabled !== true) return false;
+  function paymentProblems(catalog) {
+    var problems = [];
+    if (!catalog || !Array.isArray(catalog.items)) return problems;
     var seen = {};
-    for (var i = 0; i < catalog.items.length; i++) {
-      var key = paymentKey(catalog.items[i].paymentUrl);
-      if (!key || seen[key]) return false;
-      seen[key] = true;
-    }
-    return true;
+    catalog.items.forEach(function (item) {
+      var key = item ? paymentKey(item.paymentUrl) : "";
+      if (!key) {
+        problems.push({ id: item && item.id, title: item && item.title, reason: "missing or invalid payment URL" });
+        return;
+      }
+      if (seen[key]) {
+        problems.push({ id: item.id, title: item.title, reason: "duplicate payment URL" });
+        problems.push({ id: seen[key].id, title: seen[key].title, reason: "duplicate payment URL" });
+        return;
+      }
+      seen[key] = item;
+    });
+    return problems;
   }
 
-  function applyNav(ready) {
-    window.METZGER_SHOP_PUBLIC = ready;
-    if (ready) document.documentElement.classList.add("shop-live");
+  function shopReady(catalog) {
+    return catalogValid(catalog) && catalog.shopEnabled === true && paymentProblems(catalog).length === 0;
+  }
+
+  function shopOpen(catalog) {
+    return catalogValid(catalog) && catalog.shopEnabled === true;
+  }
+
+  function applyNav(open) {
+    window.METZGER_SHOP_PUBLIC = open;
+    if (open) document.documentElement.classList.add("shop-live");
     else document.documentElement.classList.remove("shop-live");
     document.querySelectorAll("[data-shop-nav]").forEach(function (el) {
-      el.hidden = !ready;
+      el.hidden = false;
+      if (open) {
+        el.removeAttribute("aria-hidden");
+        el.removeAttribute("tabindex");
+      } else {
+        el.setAttribute("aria-hidden", "true");
+        el.setAttribute("tabindex", "-1");
+      }
     });
   }
 
@@ -105,12 +128,18 @@
       if (!res.ok) throw new Error("Catalog could not be loaded");
       return res.json();
     }).then(function (catalog) {
+      var open = shopOpen(catalog);
       var ready = shopReady(catalog);
-      applyNav(ready);
-      return { catalog: catalog, ready: ready };
+      if (catalog && catalog.shopEnabled === true) {
+        paymentProblems(catalog).forEach(function (problem) {
+          console.warn("Shop payment link unavailable for " + (problem.title || problem.id || "a title") + ": " + problem.reason);
+        });
+      }
+      applyNav(open);
+      return { catalog: catalog, ready: ready, open: open, error: false };
     }).catch(function () {
       applyNav(false);
-      return { catalog: null, ready: false };
+      return { catalog: null, ready: false, open: false, error: true };
     });
   }
 
@@ -120,7 +149,9 @@
     normalizedPaymentUrl: normalizedPaymentUrl,
     paymentKey: paymentKey,
     catalogValid: catalogValid,
+    paymentProblems: paymentProblems,
     shopReady: shopReady,
+    shopOpen: shopOpen,
     applyNav: applyNav,
     load: load
   };

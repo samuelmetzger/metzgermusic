@@ -99,7 +99,7 @@ body.home main { flex: 1; display: flex; flex-direction: column; min-height: 0; 
 .tracks li { break-inside: avoid; padding: 3px 0 3px 6px; }
 .tracks li::marker { color: var(--gold-2); font-feature-settings: "tnum" 1; }
 .tunes { margin: 0; font-size: 13.5px; line-height: 1.75; letter-spacing: 0.03em; color: var(--ink-2); }
-.item .price { font-family: var(--font-heading); font-size: 21px; color: var(--ink); font-feature-settings: "tnum" 1; }
+.item .price { font-family: var(--font-heading); font-size: 21px; color: var(--ink); font-feature-settings: "tnum" 1, "lnum" 1; }
 .price-note { font-family: var(--font-body); font-size: 12px; letter-spacing: 0.1em; text-transform: uppercase; color: var(--ink-3); margin-left: 4px; }
 @media (max-width: 640px) { .item { grid-template-columns: 1fr; } .item-cover { max-width: 180px; } .tracks { columns: 1; } }
 
@@ -156,7 +156,7 @@ textarea.input { min-height: 150px; resize: vertical; }
 }
 
 /* — shop: same type, rules, and buttons as the rest of the site — */
-html:not(.shop-live) [data-shop-nav] { display: none !important; }
+html:not(.shop-live) [data-shop-nav] { visibility: hidden; pointer-events: none; }
 .shop-group-block { padding-bottom: 0; }
 .shop-group { font-size: clamp(26px, 2.6vw, 32px); padding-top: clamp(12px, 2vw, 20px); padding-bottom: 8px; }
 .shop-group-block:first-child .shop-group { padding-top: 0; }
@@ -164,9 +164,10 @@ html:not(.shop-live) [data-shop-nav] { display: none !important; }
 .item h3 { font-size: clamp(26px, 2.6vw, 32px); line-height: 1.05; }
 .shop-copy { margin: 0; color: var(--ink-2); }
 .shop-copyright { margin: 0; font-size: 13px; color: var(--ink-3); }
-.shop-versions { display: flex; flex-direction: column; gap: 12px; }
+.shop-versions { display: flex; flex-direction: column; gap: 12px; max-width: 560px; }
 .shop-version { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 16px; }
-.shop-version-label { flex: 1 1 220px; color: var(--ink-2); font-size: 14px; }
+.shop-version-label { flex: 1 1 160px; color: var(--ink-2); font-size: 14px; }
 .shop-version .price { margin-right: 4px; }
-.shop-coming-soon[hidden], #shop-catalog[hidden], #shop-lede[hidden] { display: none; }
+.shop-coming-soon[hidden], .shop-loading[hidden], .shop-error[hidden], #shop-catalog[hidden], #shop-lede[hidden] { display: none; }
 .shop-new-tab { font-size: 12px; letter-spacing: 0.04em; }
+.shop-unavailable { margin: 0; color: var(--ink-2); }

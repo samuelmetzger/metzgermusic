@@ -27,8 +27,8 @@
     {
       "id": "a-mighty-fortress-is-our-god",
       "title": "A Mighty Fortress Is Our God",
-      "credits": "Tune: EIN FESTE BURG. Martin Luther (1529); text: Martin Luther",
-      "description": "A festive setting of Luther's hymn, for organ and choir or with brass and percussion.",
+      "credits": "Tune: EIN FESTE BURG. Martin Luther (1529); text: Martin Luther; English tr. Frederick H. Hedge (1853)",
+      "description": "A festive setting of Luther’s hymn, for organ and choir or with brass and percussion.",
       "group": "Hymns",
       "versions": [
         {
@@ -50,7 +50,7 @@
       "id": "glorious-things-of-thee-are-spoken",
       "title": "Glorious Things of Thee Are Spoken",
       "credits": "Tune: AUSTRIAN HYMN. Franz Joseph Haydn (1797); text: John Newton (1779)",
-      "description": "A bright organ setting of Haydn's AUSTRIAN HYMN with a descant.",
+      "description": "A bright organ setting of Haydn’s AUSTRIAN HYMN with a descant.",
       "group": "Hymns",
       "versions": [
         {
@@ -66,7 +66,7 @@
       "id": "it-is-well-with-my-soul",
       "title": "It Is Well with My Soul",
       "credits": "Tune: VILLE DU HAVRE. Philip P. Bliss (1876); text: Horatio G. Spafford (1873)",
-      "description": "An organ setting of Bliss's hymn, opening with an introduction by Samuel Metzger.",
+      "description": "An organ setting of Bliss’s hymn, opening with an introduction by Samuel Metzger.",
       "group": "Hymns",
       "versions": [
         {
@@ -125,7 +125,7 @@
     {
       "id": "silent-night",
       "title": "Silent Night (2026)",
-      "credits": "Tune: STILLE NACHT. Franz Xaver Gruber (1818); text: Joseph Mohr (1816)",
+      "credits": "Tune: STILLE NACHT. Franz Xaver Gruber (1818); text: Joseph Mohr (1816); English tr. John Freeman Young (1859)",
       "description": "The 2026 setting of Silent Night, for organ alone or with choir, strings, brass and percussion.",
       "group": "Hymns",
       "versions": [
@@ -180,7 +180,7 @@
       "id": "the-liberty-bell",
       "title": "The Liberty Bell",
       "credits": "John Philip Sousa (1893)",
-      "description": "Sousa's march transcribed for organ.",
+      "description": "Sousa’s march transcribed for organ.",
       "group": "Transcriptions",
       "versions": [
         {
@@ -196,7 +196,7 @@
       "id": "the-thunderer",
       "title": "The Thunderer",
       "credits": "John Philip Sousa (1889)",
-      "description": "Sousa's march transcribed for organ.",
+      "description": "Sousa’s march transcribed for organ.",
       "group": "Transcriptions",
       "versions": [
         {
@@ -212,7 +212,7 @@
       "id": "o-holy-night",
       "title": "O Holy Night",
       "credits": "Adolphe Adam (1847)",
-      "description": "Adam's Christmas song transcribed for organ.",
+      "description": "Adam’s Christmas song transcribed for organ.",
       "group": "Transcriptions",
       "versions": [
         {
@@ -228,7 +228,7 @@
       "id": "jesu-joy-of-mans-desiring",
       "title": "Jesu, Joy of Man's Desiring",
       "credits": "Johann Sebastian Bach (BWV 147)",
-      "description": "Bach's chorale movement transcribed for organ.",
+      "description": "Bach’s chorale movement transcribed for organ.",
       "group": "Transcriptions",
       "versions": [
         {
@@ -244,7 +244,7 @@
       "id": "hallelujah-chorus",
       "title": "Hallelujah Chorus (from Messiah)",
       "credits": "George Frideric Handel (1741)",
-      "description": "Handel's Hallelujah Chorus transcribed for organ.",
+      "description": "Handel’s Hallelujah Chorus transcribed for organ.",
       "group": "Transcriptions",
       "versions": [
         {
@@ -260,7 +260,7 @@
       "id": "carnival-of-the-animals",
       "title": "Carnival of the Animals (complete, 14 movements)",
       "credits": "Camille Saint-Saëns (1886; published 1922)",
-      "description": "Samuel Metzger's organ transcription of all 14 movements of Saint-Saëns's Carnival of the Animals, sold as a complete set.",
+      "description": "Samuel Metzger’s organ transcription of all 14 movements of Saint-Saëns’s Carnival of the Animals, sold as a complete set.",
       "group": "Transcriptions",
       "versions": [
         {
@@ -276,7 +276,7 @@
       "id": "jauchzet-frohlocket",
       "title": "Jauchzet, frohlocket! (Christmas Oratorio)",
       "credits": "Johann Sebastian Bach (BWV 248, 1734)",
-      "description": "The opening chorus of Bach's Christmas Oratorio for organ, or for organ with three trumpets and timpani.",
+      "description": "The opening chorus of Bach’s Christmas Oratorio for organ, or for organ with three trumpets and timpani.",
       "group": "Transcriptions",
       "versions": [
         {
