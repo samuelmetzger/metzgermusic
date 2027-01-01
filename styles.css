@@ -181,7 +181,9 @@ html:not(.shop-live) [data-shop-nav] { display: none !important; }
 .paypal-wrap { max-width: 420px; }
 .paypal-wrap[hidden] { display: none; }
 #thanks-root, #thanks-root .lede, #thanks-root .caption { overflow-wrap: anywhere; }
-.shop-coming-soon[hidden], #shop-catalog[hidden] { display: none; }
+.shop-coming-soon[hidden], #shop-catalog[hidden], #shop-error[hidden], #checkout-status-wrap[hidden], .cart-page[hidden] { display: none; }
+#shop-error { padding: 0 var(--edge); }
+#sandbox-banner { color: var(--gold-3); }
 @media (max-width: 640px) {
   .shop-version .btn { width: 100%; }
   .cart-list li { flex-direction: column; }

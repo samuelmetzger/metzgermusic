@@ -1,23 +1,26 @@
 /* Shared cart storage, badge count, and shop-link visibility. */
 (function () {
   var CART_KEY = "metzgermusic-shop-cart";
+  var DROPPED_KEY = "metzgermusic-shop-dropped";
   var MAX_QTY = 1;
   var catalog = null;
+  var catalogValid = false;
   var catalogPromise = null;
+  var storageOk = null;
 
   function shopPublic() {
     return window.METZGER_SHOP_PUBLIC === true;
   }
 
   function storageAvailable() {
+    if (storageOk !== null) return storageOk;
     try {
-      var probe = "__metzgermusic_shop_probe__";
-      localStorage.setItem(probe, "1");
-      localStorage.removeItem(probe);
-      return true;
+      localStorage.getItem(CART_KEY);
+      storageOk = true;
     } catch (e) {
-      return false;
+      storageOk = false;
     }
+    return storageOk;
   }
 
   function readRaw() {
@@ -27,6 +30,29 @@
     } catch (e) {
       return [];
     }
+  }
+
+  function validateCatalog(data) {
+    if (!data || data.currency !== "USD" || !Array.isArray(data.items) || !data.items.length) {
+      throw new Error("Catalog is invalid");
+    }
+    var itemIds = {};
+    data.items.forEach(function (item) {
+      if (!item || typeof item.id !== "string" || !item.id || itemIds[item.id]) {
+        throw new Error("Catalog item ids must be unique");
+      }
+      itemIds[item.id] = true;
+      if (!Array.isArray(item.versions) || !item.versions.length) throw new Error("Catalog item needs versions");
+      var versionIds = {};
+      item.versions.forEach(function (version) {
+        if (!version || typeof version.id !== "string" || !version.id || versionIds[version.id]) {
+          throw new Error("Catalog version ids must be unique");
+        }
+        versionIds[version.id] = true;
+        if (!validPrice(version.price)) throw new Error("Catalog price is invalid");
+      });
+    });
+    return data;
   }
 
   function findItem(id) {
@@ -63,10 +89,10 @@
       seen[key] = true;
       if (cat) {
         var item = null;
+        var version = null;
         (cat.items || []).forEach(function (entry) {
           if (entry.id === line.id) item = entry;
         });
-        var version = null;
         if (item && item.versions) {
           item.versions.forEach(function (entry) {
             if (entry.id === line.versionId) version = entry;
@@ -83,7 +109,14 @@
   }
 
   function write(lines) {
-    localStorage.setItem(CART_KEY, JSON.stringify(lines));
+    var next = JSON.stringify(lines);
+    var prev = null;
+    try { prev = localStorage.getItem(CART_KEY); } catch (e) {}
+    if (prev === next) {
+      refreshBadge();
+      return;
+    }
+    localStorage.setItem(CART_KEY, next);
     try {
       window.dispatchEvent(new CustomEvent("metzger-cart-changed"));
     } catch (e) {}
@@ -91,16 +124,47 @@
   }
 
   function readNormalized() {
-    return normalize(readRaw(), catalog);
+    return normalize(readRaw(), catalogValid ? catalog : null);
+  }
+
+  function rememberDropped(dropped) {
+    if (!dropped || !dropped.length) return;
+    try {
+      var existing = JSON.parse(sessionStorage.getItem(DROPPED_KEY) || "[]");
+      if (!Array.isArray(existing)) existing = [];
+      dropped.forEach(function (line) {
+        if (!line || !line.id) return;
+        var key = line.id + ":" + (line.versionId || "");
+        if (!existing.some(function (entry) { return entry.key === key; })) {
+          existing.push({ key: key, id: line.id, versionId: line.versionId || "" });
+        }
+      });
+      sessionStorage.setItem(DROPPED_KEY, JSON.stringify(existing));
+    } catch (e) {}
+  }
+
+  function readDroppedNotice() {
+    try {
+      var existing = JSON.parse(sessionStorage.getItem(DROPPED_KEY) || "[]");
+      return Array.isArray(existing) ? existing : [];
+    } catch (e) {
+      return [];
+    }
+  }
+
+  function clearDroppedNotice() {
+    try { sessionStorage.removeItem(DROPPED_KEY); } catch (e) {}
   }
 
   function persistNormalized() {
     var result = readNormalized();
+    if (!catalogValid) return result;
     var raw = readRaw();
     var same = raw.length === result.lines.length && raw.every(function (line, i) {
       return result.lines[i] && line.id === result.lines[i].id &&
         line.versionId === result.lines[i].versionId && Number(line.qty) === 1;
     });
+    if (result.dropped.length) rememberDropped(result.dropped);
     if (!same && storageAvailable()) {
       try { write(result.lines); } catch (e) {}
     }
@@ -108,7 +172,7 @@
   }
 
   function count() {
-    return persistNormalized().lines.length;
+    return readNormalized().lines.length;
   }
 
   function refreshBadge() {
@@ -146,19 +210,26 @@
     return "shop/catalog.json";
   }
 
-  function loadCatalog() {
-    if (catalog) return Promise.resolve(catalog);
-    if (catalogPromise) return catalogPromise;
+  function setCatalog(data) {
+    catalog = validateCatalog(data);
+    catalogValid = true;
+    return catalog;
+  }
+
+  function loadCatalog(force) {
+    if (!force && catalogValid && catalog) return Promise.resolve(catalog);
+    if (!force && catalogPromise) return catalogPromise;
     catalogPromise = fetch(catalogUrl(), { cache: "no-store" }).then(function (res) {
       if (!res.ok) throw new Error("Catalog could not be loaded");
       return res.json();
     }).then(function (data) {
-      catalog = data && data.items ? data : { items: [], currency: "USD" };
+      setCatalog(data);
       persistNormalized();
       refreshBadge();
       return catalog;
     }).catch(function (err) {
       catalogPromise = null;
+      catalogValid = false;
       throw err;
     });
     return catalogPromise;
@@ -178,25 +249,24 @@
     refreshBadge: refreshBadge,
     applyNav: applyNav,
     loadCatalog: loadCatalog,
+    validateCatalog: validateCatalog,
     getCatalog: function () { return catalog; },
-    setCatalog: function (data) { catalog = data; },
+    catalogIsValid: function () { return catalogValid; },
+    setCatalog: setCatalog,
     findItem: findItem,
     findVersion: findVersion,
-    validPrice: validPrice
+    validPrice: validPrice,
+    readDroppedNotice: readDroppedNotice,
+    clearDroppedNotice: clearDroppedNotice
   };
   window.MetzgerCartBadge = { refresh: refreshBadge };
 
   applyNav();
   if (shopPublic()) loadCatalog().catch(function () {});
   window.addEventListener("storage", function (event) {
-    if (!event || event.key === CART_KEY || event.key === null) {
-      persistNormalized();
-      refreshBadge();
-    }
+    if (!event || event.storageArea !== localStorage) return;
+    if (event.key === CART_KEY || event.key === null) refreshBadge();
   });
-  window.addEventListener("pageshow", function () {
-    persistNormalized();
-    refreshBadge();
-  });
+  window.addEventListener("pageshow", refreshBadge);
   window.addEventListener("metzger-cart-changed", refreshBadge);
 })();

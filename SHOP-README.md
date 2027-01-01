@@ -23,7 +23,7 @@ The Shop and Cart links stay hidden, and the shop page shows a coming-soon note,
 1. Open `shop/config.js`.
 2. Leave `currency` as `USD`.
 3. **Local testing only:** set `environment` to `"sandbox"` and replace `YOUR_SANDBOX_CLIENT_ID` with the **sandbox** client ID from [PayPal Developer Apps & Credentials](https://developer.paypal.com/dashboard/applications). Do this on your own computer. Do not commit a sandbox ID, and do not put a sandbox ID on the live site. A sandbox payment does not deposit money into Samuel’s account.
-4. **Before launch:** set `environment` to `"live"` and put the **live** client ID from the same dashboard (Live toggle) in `shop/config.js`. The live client ID is public and is the only PayPal value that belongs on the published site.
+4. **Before launch:** set `environment` to `"live"` and put the **live** client ID from the same dashboard (Live toggle) in `shop/config.js`. The live client ID is public and is the only PayPal value that belongs on the published site. PayPal’s sandbox shortcut `sb` is rejected on the production hostname even if `environment` is set to `"live"`.
 5. Never commit a PayPal secret, client secret, or password.
 
 Until a live client ID is configured, merging this branch will not link the shop from the rest of the site.
@@ -38,12 +38,11 @@ The catalog lives in `shop/catalog.json`. Each item has:
 - optional `youtube` (HTTPS YouTube links only), `previewImage`
 - optional `copyright` — shown on the product when present
 
-Keep every price exactly as approved:
+Each edition has its own price in `shop/catalog.json`. Displayed prices, cart totals, and PayPal charges must match that catalog exactly. Do not assume a flat organ or ensemble price.
 
-- $10 organ-only
-- $30 ensemble version
-- $25 Carnival of the Animals complete set
-- $10 The Liberty Bell
+Carnival of the Animals is one PDF sold only as the complete 14-movement set. Never add individual Carnival movements.
+
+TODO: Samuel still needs to say whether each $30 ensemble edition includes parts, the full score only, or both. Praise to the Lord’s $30 label is “Strings, organ and choir (2024)” and does not say “full score.” Do not change those descriptions until he decides.
 
 Only clearly public-domain tunes and texts arranged by Samuel belong in the catalog. Do not add MorningStar-published works, In Christ Alone, How Great Thou Art, copyrighted works, or anything that is not Samuel’s own arrangement. If a title’s copyright is uncertain in any country, leave it out.
 

@@ -11,12 +11,14 @@
         {
           "id": "organ-organ-score",
           "label": "Organ (organ score)",
-          "price": 10
+          "price": 10,
+          "kind": "organ"
         },
         {
           "id": "strings-and-organ-full-score",
           "label": "Strings and organ (full score)",
-          "price": 30
+          "price": 30,
+          "kind": "ensemble"
         }
       ]
     },
@@ -30,12 +32,14 @@
         {
           "id": "organ-choir-organ-pedals",
           "label": "Organ (choir, organ, pedals)",
-          "price": 10
+          "price": 10,
+          "kind": "organ"
         },
         {
           "id": "organ-and-brass-full-score",
           "label": "Organ and brass (full score)",
-          "price": 30
+          "price": 30,
+          "kind": "ensemble"
         }
       ]
     },
@@ -49,7 +53,8 @@
         {
           "id": "organ-organ-score",
           "label": "Organ (organ score)",
-          "price": 10
+          "price": 10,
+          "kind": "organ"
         }
       ]
     },
@@ -63,7 +68,8 @@
         {
           "id": "organ",
           "label": "Organ",
-          "price": 10
+          "price": 10,
+          "kind": "organ"
         }
       ]
     },
@@ -77,12 +83,14 @@
         {
           "id": "organ-organ-choir",
           "label": "Organ (organ/choir)",
-          "price": 10
+          "price": 10,
+          "kind": "organ"
         },
         {
           "id": "brass-quintet-timpani-percussion-and-organ-full-score",
           "label": "Brass quintet, timpani, percussion and organ (full score)",
-          "price": 30
+          "price": 30,
+          "kind": "ensemble"
         }
       ]
     },
@@ -96,12 +104,14 @@
         {
           "id": "organ-2024",
           "label": "Organ (2024)",
-          "price": 10
+          "price": 10,
+          "kind": "organ"
         },
         {
           "id": "strings-organ-and-choir-2024",
           "label": "Strings, organ and choir (2024)",
-          "price": 30
+          "price": 30,
+          "kind": "ensemble"
         }
       ]
     },
@@ -115,12 +125,14 @@
         {
           "id": "organ-organ-part",
           "label": "Organ (organ part)",
-          "price": 10
+          "price": 10,
+          "kind": "organ"
         },
         {
           "id": "choir-strings-brass-organ-and-percussion-full-score",
           "label": "Choir, strings, brass, organ and percussion (full score)",
-          "price": 30
+          "price": 30,
+          "kind": "ensemble"
         }
       ]
     },
@@ -134,7 +146,8 @@
         {
           "id": "organ",
           "label": "Organ",
-          "price": 10
+          "price": 10,
+          "kind": "organ"
         }
       ]
     },
@@ -148,7 +161,8 @@
         {
           "id": "organ",
           "label": "Organ",
-          "price": 10
+          "price": 10,
+          "kind": "organ"
         }
       ]
     },
@@ -162,7 +176,8 @@
         {
           "id": "organ-solo",
           "label": "Organ solo",
-          "price": 10
+          "price": 10,
+          "kind": "organ"
         }
       ]
     },
@@ -176,7 +191,8 @@
         {
           "id": "organ-solo",
           "label": "Organ solo",
-          "price": 10
+          "price": 10,
+          "kind": "organ"
         }
       ]
     },
@@ -190,7 +206,8 @@
         {
           "id": "organ-solo",
           "label": "Organ solo",
-          "price": 10
+          "price": 10,
+          "kind": "organ"
         }
       ]
     },
@@ -204,7 +221,8 @@
         {
           "id": "organ-solo",
           "label": "Organ solo",
-          "price": 10
+          "price": 10,
+          "kind": "organ"
         }
       ]
     },
@@ -218,7 +236,8 @@
         {
           "id": "organ-solo",
           "label": "Organ solo",
-          "price": 10
+          "price": 10,
+          "kind": "organ"
         }
       ]
     },
@@ -232,7 +251,8 @@
         {
           "id": "organ-complete-set-14-movements",
           "label": "Organ (complete set, 14 movements)",
-          "price": 25
+          "price": 25,
+          "kind": "complete-set"
         }
       ]
     },
@@ -246,12 +266,14 @@
         {
           "id": "organ",
           "label": "Organ",
-          "price": 10
+          "price": 10,
+          "kind": "organ"
         },
         {
           "id": "organ-and-brass-full-score",
           "label": "Organ and brass (full score)",
-          "price": 30
+          "price": 30,
+          "kind": "ensemble"
         }
       ]
     }

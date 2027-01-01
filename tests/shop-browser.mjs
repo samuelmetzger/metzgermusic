@@ -23,42 +23,70 @@ const MIME = {
 };
 
 let configOverride = null;
+let catalogOverride = null;
+const catalog = JSON.parse(fs.readFileSync(path.join(root, "shop/catalog.json"), "utf8"));
+
+function catalogPrice(itemId, versionId) {
+  const item = catalog.items.find((entry) => entry.id === itemId);
+  const version = item && item.versions.find((entry) => entry.id === versionId);
+  return version ? version.price : null;
+}
+
+function formatPrice(n) {
+  return "$" + (Number(n) % 1 === 0 ? String(n) : Number(n).toFixed(2));
+}
+
 const mockSdk = `
 window.paypal = {
   Buttons: function (opts) {
     window.__paypalOpts = opts;
+    window.__paypalRenders = (window.__paypalRenders || 0) + 1;
     return {
+      close: function () { window.__paypalClosed = (window.__paypalClosed || 0) + 1; },
       render: function (sel) {
-        var host = document.querySelector(sel);
-        var btn = document.createElement("button");
-        btn.id = "mock-paypal";
-        btn.type = "button";
-        btn.textContent = "Mock PayPal";
-        btn.addEventListener("click", async function () {
-          try {
-            if (opts.onClick) {
-              var rejected = false;
-              await opts.onClick({}, { resolve: function () {}, reject: function () { rejected = true; } });
-              if (rejected) return;
-            }
-            var orderId = await opts.createOrder({}, { order: { create: async function (order) {
-              window.__lastOrder = order;
-              return "ORDER123";
-            }}});
-            if (window.__approveMode === "cancel") {
-              if (opts.onCancel) opts.onCancel();
-              return;
-            }
-            await opts.onApprove({ orderID: orderId || "ORDER123" }, { order: { capture: async function () {
-              if (window.__captureThrow) throw new Error("network");
-              return window.__captureResponse;
-            }}});
-          } catch (err) {
-            if (opts.onError) opts.onError(err);
-          }
+        var delay = window.__paypalRenderDelay || 0;
+        return new Promise(function (resolve) {
+          setTimeout(function () {
+            var host = document.querySelector(sel);
+            if (!host) return resolve();
+            var btn = document.createElement("button");
+            btn.id = "mock-paypal";
+            btn.type = "button";
+            btn.textContent = "Mock PayPal";
+            btn.addEventListener("click", async function () {
+              try {
+                if (opts.onClick) {
+                  var rejected = false;
+                  await opts.onClick({}, { resolve: function () {}, reject: function () { rejected = true; } });
+                  if (rejected) return;
+                }
+                var orderId = await opts.createOrder({}, { order: { create: async function (order) {
+                  window.__lastOrder = order;
+                  window.__orderSeq = (window.__orderSeq || 0) + 1;
+                  return "ORDER" + window.__orderSeq;
+                }}});
+                if (window.__approveMode === "cancel") {
+                  if (opts.onCancel) opts.onCancel();
+                  return;
+                }
+                if (window.__holdApprove) {
+                  window.__heldApprove = { orderId: orderId, opts: opts };
+                  return;
+                }
+                await opts.onApprove({ orderID: orderId }, { order: { capture: async function () {
+                  if (window.__captureThrow) throw new Error("network");
+                  var response = window.__captureResponse || {};
+                  if (!response.id) response.id = orderId;
+                  return response;
+                }}});
+              } catch (err) {
+                if (opts.onError) opts.onError(err);
+              }
+            });
+            host.appendChild(btn);
+            resolve();
+          }, delay);
         });
-        host.appendChild(btn);
-        return Promise.resolve();
       }
     };
   }
@@ -74,6 +102,9 @@ const server = http.createServer((req, res) => {
   const url = new URL(req.url, BASE);
   if (url.pathname === "/shop/config.js" && configOverride) {
     return send(res, 200, configOverride, MIME[".js"]);
+  }
+  if (url.pathname === "/shop/catalog.json" && catalogOverride) {
+    return send(res, 200, catalogOverride, MIME[".json"]);
   }
   let filePath = path.join(root, decodeURIComponent(url.pathname));
   if (url.pathname.endsWith("/")) filePath = path.join(filePath, "index.html");
@@ -109,13 +140,12 @@ async function withPage(browser, fn, options = {}) {
   page.on("console", (msg) => {
     if (msg.type() === "error") errors.push(msg.text());
   });
-  if (options.mockPayPal !== false) {
+  if (options.mockPayPal !== false || options.failPayPal) {
     await page.setRequestInterception(true);
     page.on("request", (request) => {
       if (request.url().includes("paypal.com/sdk/js")) {
-        request.respond({ status: 200, contentType: "application/javascript", body: mockSdk });
-      } else if (options.failPayPal && request.url().includes("paypal.com/sdk/js")) {
-        request.abort();
+        if (options.failPayPal) request.abort();
+        else request.respond({ status: 200, contentType: "application/javascript", body: mockSdk });
       } else {
         request.continue();
       }
@@ -199,17 +229,17 @@ try {
     await page.click('button[aria-label^="Add to cart: The Liberty Bell"]');
     await page.goto(BASE + "/cart.html", { waitUntil: "networkidle0" });
     await page.waitForSelector("#mock-paypal");
+    const libertyPrice = catalogPrice("the-liberty-bell", "organ-solo");
     const total = await page.$eval(".cart-total .price", (el) => el.textContent);
-    check("cart total for Liberty Bell is $10", total === "$10", total);
+    check("cart total for Liberty Bell matches catalog", total === formatPrice(libertyPrice), total);
 
-    await page.evaluate(() => {
+    await page.evaluate((amount) => {
       window.__captureResponse = {
-        id: "ORDER123",
         status: "COMPLETED",
         payer: { email_address: "buyer@example.com" },
-        purchase_units: [{ payments: { captures: [{ id: "CAPTURE999", status: "COMPLETED", amount: { currency_code: "USD", value: "10.00" } }] } }]
+        purchase_units: [{ payments: { captures: [{ id: "CAPTURE999", status: "COMPLETED", amount: { currency_code: "USD", value: amount } }] } }]
       };
-    });
+    }, Number(libertyPrice).toFixed(2));
     await Promise.all([
       page.waitForNavigation({ waitUntil: "networkidle0" }),
       page.click("#mock-paypal")
@@ -225,14 +255,13 @@ try {
     await page.click('button[aria-label^="Add to cart: The Liberty Bell"]');
     await page.goto(BASE + "/cart.html", { waitUntil: "networkidle0" });
     await page.waitForSelector("#mock-paypal");
-    await page.evaluate(() => {
+    await page.evaluate((amount) => {
       window.__captureResponse = {
-        id: "ORDER123",
         status: "COMPLETED",
         payer: { email_address: "buyer@example.com" },
-        purchase_units: [{ payments: { captures: [{ id: "CAPTUREPEND", status: "PENDING", amount: { currency_code: "USD", value: "10.00" } }] } }]
+        purchase_units: [{ payments: { captures: [{ id: "CAPTUREPEND", status: "PENDING", amount: { currency_code: "USD", value: amount } }] } }]
       };
-    });
+    }, Number(catalogPrice("the-liberty-bell", "organ-solo")).toFixed(2));
     await page.click("#mock-paypal");
     await page.waitForFunction(() => document.getElementById("checkout-status").textContent.includes("pending"));
     const status = await page.$eval("#checkout-status", (el) => el.textContent);
@@ -245,15 +274,14 @@ try {
     await page.click('button[aria-label^="Add to cart: The Liberty Bell"]');
     await page.goto(BASE + "/cart.html", { waitUntil: "networkidle0" });
     await page.waitForSelector("#mock-paypal");
-    await page.evaluate(() => {
+    await page.evaluate((amount) => {
       window.__captureResponse = {
-        id: "ORDER123",
         status: "COMPLETED",
-        purchase_units: [{ payments: { captures: [{ id: "CAPTUREBAD", status: "DECLINED", amount: { currency_code: "USD", value: "10.00" } }] } }]
+        purchase_units: [{ payments: { captures: [{ id: "CAPTUREBAD", status: "DECLINED", amount: { currency_code: "USD", value: amount } }] } }]
       };
-    });
+    }, Number(catalogPrice("the-liberty-bell", "organ-solo")).toFixed(2));
     await page.click("#mock-paypal");
-    await page.waitForFunction(() => document.getElementById("checkout-status").textContent.includes("not completed"));
+    await page.waitForFunction(() => document.getElementById("checkout-status").textContent.includes("declined"));
     const cart = await page.evaluate(() => localStorage.getItem("metzgermusic-shop-cart"));
     check("declined capture keeps cart", cart.includes("the-liberty-bell"));
   });
@@ -268,7 +296,7 @@ try {
     await page.waitForFunction(() => document.getElementById("checkout-status").textContent.includes("don't pay again"));
     const status = await page.$eval("#checkout-status", (el) => el.textContent);
     const buttons = await page.$("#mock-paypal");
-    check("network error tells buyer not to pay again", status.includes("ORDER123") && !buttons, status);
+    check("network error tells buyer not to pay again", /ORDER\d+/.test(status) && !buttons, status);
   });
 
   await withPage(browser, async (page) => {
@@ -279,22 +307,16 @@ try {
     const page2 = await page.browserContext().newPage();
     await page2.goto(BASE + "/shop.html", { waitUntil: "networkidle0" });
     await page2.click('button[aria-label^="Add to cart: Carnival of the Animals"]');
-    await page.waitForFunction(() => document.querySelector(".cart-total .price") && document.querySelector(".cart-total .price").textContent === "$35");
+    const expectedCross = formatPrice(catalogPrice("when-i-survey-the-wondrous-cross-hamburg", "organ-organ-score") + catalogPrice("carnival-of-the-animals", "organ-complete-set-14-movements"));
+    await page.waitForFunction((want) => document.querySelector(".cart-total .price") && document.querySelector(".cart-total .price").textContent === want, {}, expectedCross);
     const total = await page.$eval(".cart-total .price", (el) => el.textContent);
-    check("cross-tab add updates displayed cart total", total === "$35", total);
-    await page.evaluate(() => {
-      window.__captureResponse = {
-        id: "ORDER123",
-        status: "COMPLETED",
-        payer: { email_address: "buyer@example.com" },
-        purchase_units: [{ payments: { captures: [{ id: "CAPTURE999", status: "COMPLETED", amount: { currency_code: "USD", value: "35.00" } }] } }]
-      };
-    });
+    check("cross-tab add updates displayed cart total", total === expectedCross, total);
     const orderTotal = await page.evaluate(async () => {
-      const order = await window.__paypalOpts.createOrder({}, { order: { create: async (o) => { window.__lastOrder = o; return "ORDER123"; } } });
+      await window.__paypalOpts.onClick({}, { resolve: function () {}, reject: function () {} });
+      await window.__paypalOpts.createOrder({}, { order: { create: async (o) => { window.__lastOrder = o; return "ORDERX"; } } });
       return window.__lastOrder.purchase_units[0].amount.value;
     });
-    check("PayPal order matches displayed cross-tab total", orderTotal === "35.00", orderTotal);
+    check("PayPal order matches displayed cross-tab total", orderTotal === Number(expectedCross.slice(1)).toFixed(2), orderTotal);
     await page2.close();
   });
 
@@ -306,7 +328,7 @@ try {
     await page.click('button[aria-label^="Remove The Liberty Bell"]');
     const remaining = await page.$eval(".cart-line-title", (el) => el.textContent);
     const total = await page.$eval(".cart-total .price", (el) => el.textContent);
-    check("remove leaves the other item", remaining === "The Thunderer" && total === "$10", remaining + " " + total);
+    check("remove leaves the other item", remaining === "The Thunderer" && total === formatPrice(catalogPrice("the-thunderer", "organ-solo")), remaining + " " + total);
   });
 
   await withPage(browser, async (page) => {
@@ -347,9 +369,160 @@ try {
     });
     await page.goto(BASE + "/shop.html", { waitUntil: "networkidle0" });
     await page.click('button[aria-label^="Add to cart: The Liberty Bell"]');
-    const live = await page.$eval("#shop-live", (el) => el.textContent);
-    check("blocked storage shows a message", live.toLowerCase().includes("contact"), live);
+    const visible = await page.$eval("#shop-error", (el) => !el.hidden && el.textContent.toLowerCase().includes("contact"));
+    check("blocked storage shows a visible shop error", visible);
   }, { mockPayPal: false });
+
+  await withPage(browser, async (page) => {
+    await page.goto(BASE + "/shop.html", { waitUntil: "networkidle0" });
+    await page.click('button[aria-label^="Add to cart: The Liberty Bell"]');
+    await page.goto(BASE + "/cart.html", { waitUntil: "networkidle0" });
+    await page.waitForSelector("#mock-paypal");
+    await page.evaluate((amount) => {
+      window.__captureResponse = {
+        status: "COMPLETED",
+        purchase_units: [{ payments: { captures: [{ id: "CAPTUREMIS", status: "COMPLETED", amount: { currency_code: "USD", value: amount } }] } }]
+      };
+    }, "1.00");
+    await page.click("#mock-paypal");
+    await page.waitForFunction(() => document.getElementById("checkout-status").textContent.includes("don't pay again"));
+    const status = await page.$eval("#checkout-status", (el) => el.textContent);
+    const buttons = await page.$("#mock-paypal");
+    check("mismatched capture is treated as uncertain", status.includes("don't pay again") && !status.includes("not charged") && !buttons, status);
+  });
+
+  await withPage(browser, async (page) => {
+    await page.goto(BASE + "/shop.html", { waitUntil: "networkidle0" });
+    await page.click('button[aria-label^="Add to cart: The Liberty Bell"]');
+    await page.goto(BASE + "/cart.html", { waitUntil: "networkidle0" });
+    await page.waitForSelector("#mock-paypal");
+    await page.evaluate((amount) => {
+      window.__captureResponse = {
+        status: "COMPLETED",
+        payer: { email_address: "buyer@example.com" },
+        purchase_units: [{ payments: { captures: [{ id: "CAPTUREPEND", status: "PENDING", amount: { currency_code: "USD", value: amount } }] } }]
+      };
+    }, Number(catalogPrice("the-liberty-bell", "organ-solo")).toFixed(2));
+    await page.click("#mock-paypal");
+    await page.waitForFunction(() => document.getElementById("checkout-status").textContent.includes("pending"));
+    await page.reload({ waitUntil: "networkidle0" });
+    const status = await page.$eval("#checkout-status", (el) => el.textContent);
+    const buttons = await page.$("#mock-paypal");
+    check("pending lock survives reload", status.includes("pending") && status.includes("don't pay again") && !buttons, status);
+    const page2 = await page.browserContext().newPage();
+    await page2.goto(BASE + "/cart.html", { waitUntil: "networkidle0" });
+    const status2 = await page2.$eval("#checkout-status", (el) => el.textContent);
+    const buttons2 = await page2.$("#mock-paypal");
+    check("pending lock is shared with another cart tab", status2.includes("don't pay again") && !buttons2, status2);
+    await page2.close();
+  });
+
+  await withPage(browser, async (page) => {
+    await page.goto(BASE + "/shop.html", { waitUntil: "networkidle0" });
+    await page.click('button[aria-label^="Add to cart: The Liberty Bell"]');
+    await page.goto(BASE + "/cart.html", { waitUntil: "networkidle0" });
+    await page.waitForSelector("#mock-paypal");
+    const stale = await page.evaluate(async () => {
+      await window.__paypalOpts.onClick({}, { resolve: function () {}, reject: function () {} });
+      const firstId = await window.__paypalOpts.createOrder({}, { order: { create: async (o) => { window.__lastOrder = o; return "ORDERA"; } } });
+      window.MetzgerShop.removeFromCart("the-liberty-bell", "organ-solo");
+      window.MetzgerShop.addToCart("the-thunderer", "organ-solo");
+      await window.__paypalOpts.onClick({}, { resolve: function () {}, reject: function () {} });
+      const secondId = await window.__paypalOpts.createOrder({}, { order: { create: async (o) => { window.__lastOrder = o; return "ORDERB"; } } });
+      window.__captureResponse = {
+        id: firstId,
+        status: "COMPLETED",
+        payer: { email_address: "buyer@example.com" },
+        purchase_units: [{ payments: { captures: [{ id: "CAPTUREA", status: "COMPLETED", amount: { currency_code: "USD", value: window.__lastOrder.purchase_units[0].amount.value } }] } }]
+      };
+      await window.__paypalOpts.onApprove({ orderID: firstId }, { order: { capture: async () => window.__captureResponse } });
+      return {
+        firstId,
+        secondId,
+        cart: localStorage.getItem("metzgermusic-shop-cart"),
+        href: location.href
+      };
+    });
+    check("stale order approval does not remove the newer item", stale.cart.includes("the-thunderer") && !stale.href.includes("shop-thanks"), JSON.stringify(stale));
+  });
+
+  await withPage(browser, async (page) => {
+    await page.goto(BASE + "/shop.html", { waitUntil: "networkidle0" });
+    await page.evaluate(() => {
+      localStorage.setItem("metzgermusic-shop-cart", JSON.stringify([
+        { id: "the-liberty-bell", versionId: "organ-solo", qty: 1 },
+        { id: "the-thunderer", versionId: "organ-solo", qty: 1 }
+      ]));
+    });
+    catalogOverride = JSON.stringify({ currency: "USD" });
+    await page.goto(BASE + "/cart.html", { waitUntil: "networkidle0" });
+    const saved = await page.evaluate(() => localStorage.getItem("metzgermusic-shop-cart"));
+    const body = await page.$eval("body", (el) => el.textContent);
+    check("invalid catalog does not erase saved cart", saved.includes("the-liberty-bell") && saved.includes("the-thunderer"), saved);
+    check("invalid catalog shows a load error", body.includes("could not be loaded"), body.slice(0, 200));
+    catalogOverride = null;
+  });
+
+  await withPage(browser, async (page) => {
+    await page.goto(BASE + "/shop.html", { waitUntil: "networkidle0" });
+    await page.evaluate(() => {
+      localStorage.setItem("metzgermusic-shop-cart", JSON.stringify([
+        { id: "for-all-the-saints", versionId: "organ-and-choir", qty: 1 },
+        { id: "the-liberty-bell", versionId: "organ-solo", qty: 1 }
+      ]));
+    });
+    await page.goto(BASE + "/cart.html", { waitUntil: "networkidle0" });
+    const text = await page.$eval("#cart-root", (el) => el.textContent);
+    check("withdrawn cart item shows a notice", text.includes("no longer available") && text.includes("The Liberty Bell"), text);
+  });
+
+  await withPage(browser, async (page) => {
+    await page.goto(BASE + "/shop.html", { waitUntil: "networkidle0" });
+    const amounts = [];
+    for (const item of catalog.items) {
+      for (const version of item.versions) {
+        await page.evaluate((id, versionId) => {
+          localStorage.setItem("metzgermusic-shop-cart", JSON.stringify([{ id, versionId, qty: 1 }]));
+        }, item.id, version.id);
+        await page.goto(BASE + "/cart.html", { waitUntil: "networkidle0" });
+        await page.waitForSelector("#mock-paypal");
+        const charged = await page.evaluate(async () => {
+          await window.__paypalOpts.onClick({}, { resolve: function () {}, reject: function () {} });
+          await window.__paypalOpts.createOrder({}, { order: { create: async (o) => { window.__lastOrder = o; return "ORDERP"; } } });
+          return window.__lastOrder.purchase_units[0].amount.value;
+        });
+        amounts.push(charged === Number(version.price).toFixed(2));
+      }
+    }
+    check("every catalog version charges its catalog price", amounts.every(Boolean), amounts.filter((ok) => !ok).length + " mismatches");
+  });
+
+  await withPage(browser, async (page) => {
+    await page.evaluateOnNewDocument(() => { window.__paypalRenderDelay = 400; });
+    await page.goto(BASE + "/shop.html", { waitUntil: "networkidle0" });
+    await page.click('button[aria-label^="Add to cart: The Liberty Bell"]');
+    await page.goto(BASE + "/cart.html", { waitUntil: "networkidle0" });
+    await page.click('button[aria-label^="Remove The Liberty Bell"]');
+    await new Promise((resolve) => setTimeout(resolve, 700));
+    const buttons = await page.$$("#paypal-button-container button, #paypal-button-container iframe");
+    check("superseded PayPal render is canceled after emptying the cart", buttons.length === 0, String(buttons.length));
+  });
+
+  await withPage(browser, async (page) => {
+    const page2 = await page.browserContext().newPage();
+    await page.goto(BASE + "/cart.html", { waitUntil: "networkidle0" });
+    await page2.goto(BASE + "/cart.html", { waitUntil: "networkidle0" });
+    const events = await page.evaluate(async () => {
+      let count = 0;
+      window.addEventListener("storage", () => { count += 1; });
+      localStorage.setItem("metzgermusic-shop-cart", JSON.stringify([{ id: "the-liberty-bell", versionId: "organ-solo", qty: 1 }]));
+      await new Promise((resolve) => setTimeout(resolve, 500));
+      return count;
+    });
+    await page2.waitForFunction(() => document.querySelector(".cart-total .price"));
+    check("cross-tab cart updates do not loop", events < 5, String(events));
+    await page2.close();
+  });
 
   // Real PayPal SDK, sandbox shortcut, no payment
   configOverride = sandboxConfig("sb");

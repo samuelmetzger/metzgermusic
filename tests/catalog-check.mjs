@@ -28,37 +28,41 @@ for (const item of catalog.items) {
   for (const word of forbidden) {
     if (blob.includes(word)) errors.push(item.title + " contains forbidden text: " + word);
   }
+  if (item.id === "carnival-of-the-animals") {
+    if (!Array.isArray(item.versions) || item.versions.length !== 1) {
+      errors.push("Carnival of the Animals must be sold only as one complete-set PDF");
+    }
+    const version = item.versions && item.versions[0];
+    if (version && version.kind !== "complete-set") {
+      errors.push("Carnival of the Animals version must be the complete set");
+    }
+    if (version && /movement(?!s)/i.test(version.label) && !/complete set/i.test(version.label)) {
+      errors.push("Carnival of the Animals must not be sold as individual movements");
+    }
+  }
   const versionIds = new Set();
-  for (const version of item.versions) {
+  for (const version of item.versions || []) {
     versions += 1;
     if (versionIds.has(version.id)) errors.push("duplicate version id " + item.id + ":" + version.id);
     versionIds.add(version.id);
-    if (typeof version.price !== "number" || !(version.price > 0)) {
-      errors.push(item.title + " has an invalid price");
-    }
-    const ensemble = /full score|strings|brass|choir, strings/i.test(version.label) && version.price === 30;
-    if (item.id === "carnival-of-the-animals") {
-      if (version.price !== 25) errors.push("Carnival must be $25");
-    } else if (item.id === "the-liberty-bell") {
-      if (version.price !== 10) errors.push("Liberty Bell must be $10");
-    } else if (ensemble) {
-      if (version.price !== 30) errors.push(item.title + " ensemble must be $30");
-    } else if (version.price !== 10 && version.price !== 30) {
-      errors.push(item.title + " has an unexpected price " + version.price);
+    if (typeof version.price !== "number" || !Number.isFinite(version.price) || !(version.price > 0)) {
+      errors.push(item.title + " / " + version.id + " needs a positive USD price");
     }
   }
 }
 
+const carnival = catalog.items.find((item) => item.id === "carnival-of-the-animals");
+const carnivalPrice = carnival && carnival.versions && carnival.versions[0] && carnival.versions[0].price;
 const sheet = fs.readFileSync(path.join(root, "sheet-music.html"), "utf8");
 const contact = fs.readFileSync(path.join(root, "contact.html"), "utf8");
-if (!sheet.includes("Carnival of the Animals") || !sheet.includes("$25")) {
-  errors.push("sheet-music.html must list Carnival / Vol. 2 at $25");
-}
-if (sheet.includes("Vol. 2") && /Vol\. 2[\s\S]*\$15/.test(sheet.split("transcriptions-for-the-symphonic-organ-vol-2")[1] || "")) {
-  errors.push("sheet-music.html still shows $15 for Vol. 2");
-}
-if (!contact.includes("Vol. 2 (PDF)</span><span class=\"price\">$25")) {
-  errors.push("contact.html must list Vol. 2 at $25");
+if (carnivalPrice) {
+  const priceText = "$" + carnivalPrice;
+  if (!sheet.includes("Carnival of the Animals") || !sheet.includes(priceText)) {
+    errors.push("sheet-music.html must list Carnival / Vol. 2 at the catalog price");
+  }
+  if (!contact.includes("Vol. 2 (PDF)</span><span class=\"price\">" + priceText)) {
+    errors.push("contact.html must list Vol. 2 at the catalog price");
+  }
 }
 
 function walk(dir) {
